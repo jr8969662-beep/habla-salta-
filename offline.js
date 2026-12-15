@@ -53,7 +53,17 @@ async function loadOfflinePlaces() {
         const res = await cache.match('offline-places.json');
         if (res) offlinePlacesData = await res.json();
     } catch (e) {}
+    // Sin descarga propia: los lugares que vienen incluidos en la app (lugares-offline.js)
+    if (!offlinePlacesData) offlinePlacesData = await lugaresIncluidos();
     return offlinePlacesData;
+}
+async function lugaresIncluidos() {
+    try {
+        const res = await fetch('lugares-offline.js', { cache: 'no-cache' });
+        if (!res.ok) return null;
+        const data = JSON.parse(await res.text());
+        return Array.isArray(data) && data.length > 100 ? data : null;
+    } catch (e) { return null; }
 }
 
 // Búsqueda de lugares sin internet (la usa searchPlaces cuando no hay conexión)
@@ -74,6 +84,7 @@ async function searchPlacesOffline(lat, lng, categoria) {
 let downloading = false;
 let wakeLock = null;
 const EN_CURSO_KEY = 'hablaSaltaOfflineEnCurso';
+const AUTO_KEY = 'hablaSaltaOfflineAuto';
 
 // Peso de cada paso en el porcentaje total
 const STEP_WEIGHTS = { app: 3, mapa: 58, lugares: 15, resenas: 8, traductor: 12, frases: 4 };
@@ -175,6 +186,16 @@ async function overpassOneByOne(query, desfase = 0) {
 }
 
 async function downloadPlaces(onProgress) {
+    // Primero: el archivo de lugares que GitHub arma cada semana (rápido y no depende de servidores ocupados)
+    const listos = navigator.onLine ? await lugaresIncluidos() : null;
+    if (listos) {
+        const cache = await caches.open('hs-data');
+        await cache.put('offline-places.json', new Response(JSON.stringify(listos),
+            { headers: { 'Content-Type': 'application/json' } }));
+        offlinePlacesData = listos;
+        onProgress(1);
+        return { total: listos.length, incompleto: false };
+    }
     // Se agrupan los valores por etiqueta: una sola expresión por etiqueta (consulta liviana)
     const porClave = {};
     const [s, w, n, e] = PLACES_BBOX;
@@ -287,27 +308,42 @@ function fmtTiempo(seg) {
     return `quedan ~${Math.round(seg / 60)} min`;
 }
 
-async function startOfflineDownload() {
+// Idiomas que se preparan siempre para usar sin internet: el elegido, los que ya se usaron, inglés y portugués
+const IDIOMAS_BASE = ['en', 'pt'];
+function idiomasAPreparar() {
+    const meta = getOfflineMeta() || {};
+    const elegido = idiomaSelect.value !== 'auto' ? idiomaSelect.value : lastVisitorLang;
+    return [...new Set([elegido, ...IDIOMAS_BASE, ...(meta.langs || [])])]
+        .filter(l => l && l !== 'es' && l !== 'auto' && CONFIG.languages[l]).slice(0, 5);
+}
+
+let descargaAuto = false;
+async function startOfflineDownload(opts) {
+    const auto = !!(opts && opts.auto === true);
     if (downloading) {   // pausar
+        if (auto) return;
         downloading = false;
         setOfflineStatus('Pausando… lo ya bajado queda guardado.');
         return;
     }
     if (!navigator.onLine) { setOfflineStatus('Necesitás internet para descargar. Probá con Wi-Fi.', true); return; }
     downloading = true;
+    descargaAuto = auto;
     const downloadErrors = [];
     const btn = document.getElementById('btn-descargar-todo');
     btn.textContent = '⏸ Pausar descarga';
     btn.classList.add('pausar');
     const lang = idiomaSelect.value !== 'auto' ? idiomaSelect.value : lastVisitorLang;
-    const conTraductor = NATIVE_OFFLINE && lang && !SIN_TRADUCTOR_OFFLINE.has(lang);
+    const idiomas = idiomasAPreparar();
+    const idiomasTraductor = idiomas.filter(l => !SIN_TRADUCTOR_OFFLINE.has(l));
+    const conTraductor = NATIVE_OFFLINE && idiomasTraductor.length > 0;
     activeSteps = ['app', 'mapa', 'lugares', 'resenas', ...(conTraductor ? ['traductor'] : []), 'frases'];
     Object.keys(stepFrac).forEach(k => delete stepFrac[k]);
     ['app', 'mapa', 'lugares', 'resenas', 'traductor', 'frases'].forEach(s => { setStep(s, ''); setStepDetail(s, ''); });
     try { localStorage.setItem(EN_CURSO_KEY, String(Date.now())); } catch (e) {}
     setDownloadUI('bajando');
     setProgress(0);
-    keepScreenOn(true);
+    if (!auto) keepScreenOn(true);
 
     let r = { ok: 0, fail: 0 }, urls = [];
     try {
@@ -318,7 +354,7 @@ async function startOfflineDownload() {
         setOfflineStatus('Guardando la app…'); setPill('Guardando la app…');
         await registerSW();
         const appCache = await caches.open('hs-app-v1');
-        await Promise.allSettled(['./', './index.html', './styles.css', './script.js', './offline.js', './extras.js',
+        await Promise.allSettled(['./', './index.html', './styles.css', './script.js', './offline.js', './extras.js', './lugares-offline.js',
             './manifest.json', './version.js', './salta-fondo.jpg', './icon-192.png', './icon-512.png',
             'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
             'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
@@ -407,53 +443,66 @@ async function startOfflineDownload() {
         setStepDetail('resenas', nResenas ? `${nResenas} guardadas` : 'no se pudieron bajar ahora (no es necesario)');
         if (!downloading) throw new Error('cancelado');
 
-        // 5) Traductor sin internet (solo en la app Android)
+        // 5) Traductor sin internet (solo en la app Android): el idioma elegido, los ya usados, inglés y portugués
         let langsNativos = null;
         if (NATIVE_OFFLINE) {
-            const prevT = (getOfflineMeta() || {}).traductor || [];
-            if (!lang) {
+            if (!conTraductor) {
                 setStep('traductor', 'omitido');
-                setStepDetail('traductor', 'elegí arriba el idioma del turista');
-            } else if (!conTraductor) {
-                setStep('traductor', 'omitido');
-                setStepDetail('traductor', `${langName(lang)} no tiene traductor sin internet`);
+                setStepDetail('traductor', 'ese idioma no tiene traductor sin internet');
             } else {
                 setStep('traductor', 'cargando');
-                setStepDetail('traductor', `${langName(lang)} ↔ español, unos 30 MB`);
-                setOfflineStatus(`Descargando el traductor ${langName(lang).toLowerCase()} ↔ español. Puede tardar unos minutos…`);
-                setPill('Bajando traductor…');
-                // El traductor no informa avance: se mueve la barra de a poco para que se vea que sigue
-                const tick = setInterval(() => stepProgress('traductor', Math.min(0.9, (stepFrac.traductor || 0) + 0.02)), 2000);
-                try {
-                    await nativeCall('downloadModels', [`es,en,${lang}`], 15 * 60 * 1000);
-                    langsNativos = [...new Set([...prevT, lang])];
-                    setStep('traductor', 'ok');
-                    setStepDetail('traductor', `${langName(lang)} listo`);
-                } catch (e) {
-                    console.warn('Traductor offline:', e);
+                let listos = [];
+                try { listos = String(await nativeCall('modelsDownloaded', [idiomasTraductor.join(',')], 20000) || '').split(',').filter(Boolean); } catch (e) {}
+                const faltan = idiomasTraductor.filter(l => !listos.includes(l));
+                const nombres = ls => ls.map(l => langName(l)).join(', ');
+                if (faltan.length) {
+                    setStepDetail('traductor', `${nombres(faltan)} ↔ español (unos 30 MB cada uno)`);
+                    setOfflineStatus(`Descargando el traductor: ${nombres(faltan).toLowerCase()}. Puede tardar unos minutos…`);
+                }
+                let hechos = 0;
+                for (const l of faltan) {
+                    if (!downloading) break;
+                    setPill(`Traductor ${langName(l).toLowerCase()}…`);
+                    const tick = setInterval(() => stepProgress('traductor',
+                        Math.min((hechos + 0.9) / faltan.length, (stepFrac.traductor || 0) + 0.02 / faltan.length)), 2000);
+                    try {
+                        await waitOnline();
+                        await nativeCall('downloadModels', [`es,${l}`], 15 * 60 * 1000);
+                        listos.push(l);
+                    } catch (e) {
+                        console.warn('Traductor offline', l, e);
+                    } finally {
+                        clearInterval(tick);
+                        stepProgress('traductor', ++hechos / faltan.length);
+                    }
+                }
+                langsNativos = listos;
+                const sinBajar = idiomasTraductor.filter(l => !listos.includes(l));
+                stepProgress('traductor', 1);
+                if (sinBajar.length) {
                     setStep('traductor', 'error');
-                    setStepDetail('traductor', 'no se pudo bajar');
-                    downloadErrors.push('el traductor sin internet');
-                } finally {
-                    clearInterval(tick);
-                    stepProgress('traductor', 1);
+                    setStepDetail('traductor', `listos: ${nombres(listos) || 'ninguno'} · faltó: ${nombres(sinBajar)}`);
+                    downloadErrors.push('el traductor de ' + nombres(sinBajar).toLowerCase());
+                } else {
+                    setStep('traductor', 'ok');
+                    setStepDetail('traductor', `${nombres(listos)} listos`);
                 }
             }
         }
         if (!downloading) throw new Error('cancelado');
 
-        // 6) Respuestas traducidas
+        // 6) Respuestas traducidas (en cada idioma preparado)
         setStep('frases', 'cargando');
         let nFrases = 0;
-        if (lang) {
-            setOfflineStatus(`Traduciendo respuestas al ${langName(lang).toLowerCase()}…`); setPill('Traduciendo respuestas…');
-            nFrases = await downloadPhrases(lang, f => stepProgress('frases', f));
-            setStepDetail('frases', `${nFrases} ${nFrases === 1 ? 'respuesta' : 'respuestas'} en ${langName(lang).toLowerCase()}`);
-        } else {
-            setStepDetail('frases', 'elegí arriba el idioma del turista');
+        const idiomasFrases = idiomas;
+        for (let i = 0; i < idiomasFrases.length && downloading; i++) {
+            const l = idiomasFrases[i];
+            setOfflineStatus(`Traduciendo respuestas al ${langName(l).toLowerCase()}…`); setPill('Traduciendo respuestas…');
+            nFrases += await downloadPhrases(l, f => stepProgress('frases', (i + f) / idiomasFrases.length));
         }
+        setStepDetail('frases', idiomasFrases.length ? `en ${idiomasFrases.map(l => langName(l).toLowerCase()).join(', ')}` : '');
         stepProgress('frases', 1);
-        setStep('frases', lang ? 'ok' : 'omitido');
+        setStep('frases', idiomasFrases.length ? 'ok' : 'omitido');
         if (!downloading) throw new Error('cancelado');
 
         const meta = getOfflineMeta() || { langs: [] };
@@ -464,7 +513,7 @@ async function startOfflineDownload() {
         meta.lugares = nLugares || meta.lugares || 0;
         if (nResenas) meta.resenas = nResenas;
         if (lugaresNuevos) meta.fechaLugares = Date.now();
-        if (lang && !meta.langs.includes(lang)) meta.langs.push(lang);
+        meta.langs = [...new Set([...(meta.langs || []), ...idiomasFrases])];
         meta.incompleto = downloadErrors.length > 0;
         setOfflineMeta(meta);
         try { localStorage.removeItem(EN_CURSO_KEY); } catch (e) {}
@@ -473,18 +522,21 @@ async function startOfflineDownload() {
         let msg = downloadErrors.length
             ? `⚠️ Descarga incompleta: faltó ${downloadErrors.join(' y ')}. Tocá "Completar descarga"; solo baja lo que falta.`
             : '✅ Listo. Ya podés usar la app sin internet.';
-        if (!lang) msg += ' Para tener las respuestas traducidas, elegí arriba el idioma del turista y tocá de nuevo.';
+
         setOfflineStatus(msg, downloadErrors.length > 0);
         setDownloadUI(downloadErrors.length ? 'incompleto' : 'listo');
-        try { navigator.vibrate && navigator.vibrate(downloadErrors.length ? [80, 60, 80] : 200); } catch (e) {}
+        try { if (!auto) navigator.vibrate && navigator.vibrate(downloadErrors.length ? [80, 60, 80] : 200); } catch (e) {}
+        try { localStorage.setItem(AUTO_KEY, JSON.stringify({ t: Date.now(), ok: !downloadErrors.length })); } catch (e) {}
     } catch (e) {
         const cancelado = e.message === 'cancelado';
         setOfflineStatus(cancelado
             ? '⏸ Descarga pausada. Lo ya bajado queda guardado: tocá "Continuar descarga" para seguir.'
             : 'Hubo un problema: ' + e.message + '. Tocá "Continuar descarga" para reintentar.', !cancelado);
         setDownloadUI('pausado');
+        try { localStorage.setItem(AUTO_KEY, JSON.stringify({ t: Date.now(), ok: false })); } catch (e2) {}
     } finally {
         downloading = false;
+        descargaAuto = false;
         keepScreenOn(false);
         btn.classList.remove('pausar');
         renderOfflineInfo();
@@ -543,7 +595,7 @@ function setOfflineStatus(msg, err) {
 }
 function setPill(txt) {
     const pill = document.getElementById('offline-pill');
-    if (pill && downloading) pill.querySelector('.pill-txt').textContent = txt;
+    if (pill && downloading) pill.querySelector('.pill-txt').textContent = descargaAuto ? `Preparando sin internet · ${txt}` : txt;
 }
 
 let pillTimer = null;
@@ -627,9 +679,10 @@ async function renderOfflineInfo() {
         info.textContent = `Todavía no descargaste nada.${espacio}`;
     }
     const n = tileUrls().length;
-    const mb = Math.round(n * 0.018) + (NATIVE_OFFLINE ? 30 : 0) + 2;
+    const nTrad = NATIVE_OFFLINE ? idiomasAPreparar().filter(l => !SIN_TRADUCTOR_OFFLINE.has(l)).length : 0;
+    const mb = Math.round(n * 0.018) + nTrad * 30 + 2;
     const movil = navigator.connection && navigator.connection.type === 'cellular';
-    let txt = `Tamaño aproximado: ${mb} MB${NATIVE_OFFLINE ? ' (incluye el traductor)' : ''}. ` +
+    let txt = `Tamaño aproximado: ${mb} MB${nTrad ? ` (incluye el traductor de ${nTrad} idiomas)` : ''}. ` +
         (movil ? '⚠️ Estás con datos móviles: conviene Wi-Fi.' : 'Conviene usar Wi-Fi.');
     if (libre < mb + 20) txt += ' ⚠️ Queda poco espacio en el teléfono.';
     document.getElementById('offline-tamano').textContent = txt;
@@ -674,6 +727,56 @@ async function registerSW() {
     }
 }
 
+
+// ===== Preparación automática para usar sin internet =====
+// Al abrir la app (o al conectarse a Wi-Fi) baja sola lo que falte: mapa, lugares, reseñas, traductor y respuestas.
+const AUTO_PREF_KEY = 'hablaSaltaAutoOffline';     // 'wifi' (por defecto), 'siempre' o 'no'
+function prefAuto() { try { return localStorage.getItem(AUTO_PREF_KEY) || 'wifi'; } catch (e) { return 'wifi'; } }
+function conDatosMoviles() {
+    const c = navigator.connection;
+    return !!(c && (c.type === 'cellular' || c.saveData));
+}
+async function necesitaPreparar() {
+    const meta = getOfflineMeta();
+    let enCurso = null;
+    try { enCurso = localStorage.getItem(EN_CURSO_KEY); } catch (e) {}
+    if (!meta || meta.incompleto || enCurso) return true;
+    if (Date.now() - (meta.fecha || 0) > 14 * 864e5) return true;        // refrescar cada 2 semanas
+    const idiomas = idiomasAPreparar();
+    if (idiomas.some(l => !(meta.langs || []).includes(l))) return true;   // respuestas de un idioma nuevo
+    if (NATIVE_OFFLINE) {
+        const quiero = idiomas.filter(l => !SIN_TRADUCTOR_OFFLINE.has(l));
+        try {
+            const listos = String(await nativeCall('modelsDownloaded', [quiero.join(',')], 15000) || '').split(',');
+            if (quiero.some(l => !listos.includes(l))) return true;
+        } catch (e) {}
+    }
+    return false;
+}
+let autoProgramado = null;
+function programarAuto(ms) {
+    clearTimeout(autoProgramado);
+    autoProgramado = setTimeout(intentarAuto, ms);
+}
+async function intentarAuto() {
+    if (downloading || !navigator.onLine || location.protocol === 'file:') return;
+    // Solo en la app instalada (APK o app agregada a la pantalla de inicio), no en la página web
+    const instalada = !!ANDROID || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (!instalada) return;
+    const pref = prefAuto();
+    if (pref === 'no') return;
+    if (pref === 'wifi' && conDatosMoviles()) return;
+    // Si el último intento falló hace poco, esperar un rato antes de reintentar
+    try {
+        const u = JSON.parse(localStorage.getItem(AUTO_KEY) || 'null');
+        if (u && !u.ok && Date.now() - u.t < 20 * 60 * 1000) return;
+    } catch (e) {}
+    if (!(await necesitaPreparar())) return;
+    const panelAbierto = !document.getElementById('offline-panel').classList.contains('hidden');
+    if (panelAbierto) return;   // si la persona está mirando el panel, decide ella
+    startOfflineDownload({ auto: true });
+}
+
 (function setupOffline() {
     // El paso del traductor solo existe dentro de la app Android
     const pasoTraductor = document.getElementById('paso-traductor');
@@ -689,7 +792,23 @@ async function registerSW() {
     }
     document.getElementById('offline-cerrar').addEventListener('click', () => panel.classList.add('hidden'));
     panel.addEventListener('click', e => { if (e.target === panel) panel.classList.add('hidden'); });
-    document.getElementById('btn-descargar-todo').addEventListener('click', startOfflineDownload);
+    document.getElementById('btn-descargar-todo').addEventListener('click', () => startOfflineDownload());
+    const selAuto = document.getElementById('offline-auto');
+    if (selAuto) {
+        selAuto.value = prefAuto();
+        selAuto.addEventListener('change', () => {
+            try { localStorage.setItem(AUTO_PREF_KEY, selAuto.value); } catch (e) {}
+            if (selAuto.value !== 'no') programarAuto(1500);
+        });
+    }
+    // Disparadores de la preparación automática
+    programarAuto(8000);                                            // al abrir la app
+    window.addEventListener('online', () => programarAuto(5000));   // al volver la conexión / conectarse a Wi-Fi
+    if (navigator.connection && navigator.connection.addEventListener) {
+        navigator.connection.addEventListener('change', () => programarAuto(5000));
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') programarAuto(5000); });
+    idiomaSelect.addEventListener('change', () => programarAuto(4000));   // idioma nuevo: preparar su traductor
     document.getElementById('btn-borrar-offline').addEventListener('click', () => {
         if (downloading) return;
         if (confirm('¿Borrar el mapa y los datos descargados?')) deleteOfflineData();

@@ -49,14 +49,21 @@
         <div class="offline-box">
             <button id="offline-cerrar" class="offline-cerrar" aria-label="Cerrar">✕</button>
             <h2 id="offline-titulo">Usar sin internet</h2>
-            <p class="nota">Descargá todo una vez con Wi-Fi y la app funciona en la Quebrada, en la ruta o donde no haya señal.</p>
+            <p class="nota">La app se prepara sola: cuando tiene Wi-Fi baja todo lo necesario para funcionar en la Quebrada, en la ruta o donde no haya señal. También podés descargarlo a mano.</p>
+            <label class="offline-auto-label" for="offline-auto">Preparar automáticamente
+                <select id="offline-auto">
+                    <option value="wifi">Solo con Wi-Fi (recomendado)</option>
+                    <option value="siempre">Con Wi-Fi o datos móviles</option>
+                    <option value="no">No, lo descargo yo</option>
+                </select>
+            </label>
             <ul class="offline-pasos">
                 <li data-step="app">📱 La app completa</li>
                 <li data-step="mapa">🗺️ Mapa de la provincia, la ciudad y el centro en detalle</li>
                 <li data-step="lugares">🏥 Hospitales, comisarías, farmacias, cajeros, cafés y museos</li>
                 <li data-step="resenas">📖 Reseñas históricas de los lugares turísticos</li>
-                <li data-step="traductor" id="paso-traductor" hidden>🧠 Traductor y dictado sin internet (idioma elegido arriba)</li>
-                <li data-step="frases">💬 Respuestas de lugares en el idioma elegido arriba</li>
+                <li data-step="traductor" id="paso-traductor" hidden>🧠 Traductor sin internet: idioma elegido, inglés y portugués</li>
+                <li data-step="frases">💬 Respuestas de lugares en esos idiomas</li>
             </ul>
             <p id="offline-tamano" class="nota"></p>
             <p id="offline-pct" class="offline-pct"></p>

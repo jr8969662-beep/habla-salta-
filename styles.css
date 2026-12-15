@@ -1014,3 +1014,7 @@ header { padding-left: calc(146px + env(safe-area-inset-left, 0px)); padding-rig
 
 .hora-pais-fijo { font-weight: 700; color: var(--azul-oscuro); }
 .cp-sol { margin: -4px 0 8px; font-size: .84rem; }
+
+/* --- Preparación automática --- */
+.offline-auto-label { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; font-weight: 700; color: var(--azul-oscuro); margin: 4px 0 6px; }
+.offline-auto-label select { height: 44px; font-size: .95rem; }
