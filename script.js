@@ -967,7 +967,7 @@ async function translateFull(text, from, to) {
 
     const providers = [];
     if (!navigator.onLine) {
-        if (!NATIVE_OFFLINE) throw new Error('Sin internet no se puede traducir texto nuevo. Usá el historial o lo ya traducido.');
+        if (!NATIVE_OFFLINE) throw new Error('Sin internet no se puede traducir texto nuevo. Probá con algo ya traducido.');
         providers.push(translateWithNative);
     } else {
         providers.push(translateWithGoogle, translateWithMyMemory);
@@ -1077,22 +1077,29 @@ const INTENT_MATCHERS = INTENTS.map((intent, idx) => {
     return { intent, patterns, urgent: URGENT.has(value) };
 });
 
+const SERVICIOS = new Set(['hotel', 'restaurant', 'fast_food', 'cafe', 'bar', 'atm', 'bank', 'toilets', 'supermarket', 'parking', 'taxi', 'fuel', 'bureau_de_change']);
+
 /**
  * Busca la intención que mejor coincide, mirando el texto traducido al español
  * y también el original del turista. Gana la de mayor puntaje, no la primera.
  */
 function detectIntent(...texts) {
     const hay = texts.filter(Boolean).map(normText);
-    let best = null, bestScore = 0;
+    let best = null, bestScore = 0, servicio = null, servScore = 0;
     for (const m of INTENT_MATCHERS) {
         let score = 0;
         for (const p of m.patterns) {
             if (hay.some(t => p.re.test(t))) score += p.w.length + (p.w.includes(' ') ? 4 : 0);
         }
-        if (score > 0 && m.urgent) score += 3;
+        // Una urgencia gana siempre: "hospital San Bernardo" es el hospital, no el cerro
+        if (score > 0 && m.urgent) score += 100;
         if (score > bestScore) { best = m.intent; bestScore = score; }
+        const v = m.intent.categoria && m.intent.categoria.value;
+        if (SERVICIOS.has(v) && score > servScore) { servicio = m.intent; servScore = score; }
     }
-    return best;
+    // "Un hotel cerca de la catedral" busca hoteles, no la catedral
+    const vb = best && best.categoria && best.categoria.value;
+    return servicio && VALORES_FICHA.has(vb) ? servicio : best;
 }
 
 // ===== Reseña histórica (Wikipedia) =====
@@ -2212,10 +2219,9 @@ async function handleTranslate() {
     }
 }
 
-function showResult(text, lang, label, original) {
+function showResult(text, lang, label) {
     translationResult.textContent = text;
     translationResult.dir = (CONFIG.languages[lang] && CONFIG.languages[lang].rtl) ? 'rtl' : 'ltr';
-    addToHistory({ original: original || textoEntrada.value.trim(), text, lang, label });
     translationResult.setAttribute('lang', lang);
     translationResult.dataset.lang = lang;
     resultLabel.textContent = label || 'TRADUCCIÓN';
@@ -2409,48 +2415,8 @@ document.getElementById('fs-girar').addEventListener('click', () =>
     document.getElementById('fullscreen-text').classList.toggle('girado'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hideFullscreen(); });
 
-// ===== Historial =====
-const HISTORY_KEY = 'hablaSaltaHistorial';
-let history = [];
-try { history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch (e) { history = []; }
-
-function addToHistory(item) {
-    if (!item.text) return;
-    history = history.filter(h => !(h.text === item.text && h.lang === item.lang));
-    history.unshift({ ...item, t: Date.now() });
-    history = history.slice(0, 15);
-    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch (e) {}
-    renderHistory();
-}
-
-function renderHistory() {
-    const box = document.getElementById('historial');
-    const list = document.getElementById('historial-lista');
-    if (!box) return;
-    box.classList.toggle('hidden', history.length === 0);
-    list.innerHTML = '';
-    history.forEach(h => {
-        const li = document.createElement('li');
-        li.innerHTML = `<small>${escapeHtml(h.label || '')}</small>
-            <span class="h-orig">${escapeHtml(h.original || '')}</span>
-            <span class="h-trad" dir="auto">${escapeHtml(h.text)}</span>`;
-        li.addEventListener('click', () => {
-            translationResult.textContent = h.text;
-            setCheck('');
-            translationResult.dataset.lang = h.lang;
-            translationResult.dir = (CONFIG.languages[h.lang] && CONFIG.languages[h.lang].rtl) ? 'rtl' : 'ltr';
-            resultLabel.textContent = h.label || 'TRADUCCIÓN';
-            resultadoDiv.classList.remove('hidden');
-            resultadoDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        });
-        list.appendChild(li);
-    });
-}
-document.getElementById('btn-borrar-historial').addEventListener('click', () => {
-    history = [];
-    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
-    renderHistory();
-});
+// Ya no se guardan las últimas traducciones: se borra lo que haya quedado de antes
+try { localStorage.removeItem('hablaSaltaHistorial'); } catch (e) {}
 
 // ===== Botón limpiar texto =====
 document.getElementById('btn-limpiar').addEventListener('click', () => {
@@ -2461,7 +2427,6 @@ document.getElementById('btn-limpiar').addEventListener('click', () => {
 // --- Inicialización ---
 document.addEventListener('DOMContentLoaded', () => {
     setupSpeechRecognition();
-    renderHistory();
     if (idiomaSelect.value !== 'auto') lastVisitorLang = idiomaSelect.value;
     updateStatus('Presioná "Hablar" para dictar.');
 });

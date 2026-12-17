@@ -800,7 +800,7 @@ async function renovarMapaViejo() {
     document.getElementById('offline-pill').addEventListener('click', abrir);
     if (NATIVE_OFFLINE) {
         const nota = document.getElementById('offline-nota-final');
-        if (nota) nota.textContent = 'Sin internet funcionan: mapa, lugares cercanos (el GPS anda sin señal), reseñas, historial, el traductor y el dictado del idioma descargado.';
+        if (nota) nota.textContent = 'Sin internet funcionan: mapa, lugares cercanos (el GPS anda sin señal), reseñas, el traductor y el dictado del idioma descargado.';
     }
     document.getElementById('offline-cerrar').addEventListener('click', () => panel.classList.add('hidden'));
     panel.addEventListener('click', e => { if (e.target === panel) panel.classList.add('hidden'); });
