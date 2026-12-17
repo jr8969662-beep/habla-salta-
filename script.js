@@ -93,7 +93,7 @@ const INTENTS = [
       respuesta_es: 'Los taxis se toman en la calle o en las paradas de taxi: hay muchas en el centro, alrededor de la Plaza 9 de Julio, y en la Terminal de Ómnibus. Usan taxímetro, con tarifa más cara de noche, los domingos y feriados. Los remises cobran precio fijo: preguntá cuánto sale antes de subir. En el Aeropuerto hay mostradores de taxis y remises con tarifa fija al centro (Taxitel 0387 423-2314, Remis Nuevo San Nicolás 0387 648-2000, Remis Golden 0387 495-3723). De noche conviene pedir un radio taxi o remís por teléfono. También funcionan aplicaciones de viaje.',
       categoria: { key: 'amenity', value: 'taxi' },
       lugares: [
-        { nombre: 'Taxis y remises - Terminal de Ómnibus', direccion: 'Av. Hipólito Yrigoyen, junto al Parque San Martín', lat: -24.7990, lng: -65.4000 },
+        { nombre: 'Taxis y remises - Terminal de Ómnibus', direccion: 'Av. Hipólito Yrigoyen, junto al Parque San Martín', lat: -24.79551, lng: -65.39850 },
         { nombre: 'Taxis y remises - Aeropuerto', direccion: 'Aeropuerto Martín Miguel de Güemes', lat: -24.8560, lng: -65.4860 }
       ] },
 
@@ -101,7 +101,7 @@ const INTENTS = [
       respuesta_es: 'La Terminal de Ómnibus está sobre Av. Hipólito Yrigoyen, a una cuadra del Parque San Martín y a unas 8 cuadras de la Plaza 9 de Julio. Ahí salen micros a todo el país, a Jujuy, Cafayate, Cachi y otros pueblos. Desde el centro se llega caminando, en taxi o en colectivo.',
       categoria: { key: 'amenity', value: 'bus_station' },
       lugares: [
-        { nombre: 'Terminal de Ómnibus de Salta', direccion: 'Av. Hipólito Yrigoyen, junto al Parque San Martín', lat: -24.7990, lng: -65.4000 }
+        { nombre: 'Terminal de Ómnibus de Salta', direccion: 'Av. Hipólito Yrigoyen, junto al Parque San Martín', lat: -24.79551, lng: -65.39850 }
       ] },
 
     { keywords: ['aeropuerto','airport','vuelo','avión','vuelos'],
@@ -119,10 +119,10 @@ const INTENTS = [
       ] },
 
     { keywords: ['teleferico','teleférico','cable car','aerial'],
-      respuesta_es: 'El Teleférico San Bernardo tiene su estación base en San Martín 15, a una cuadra de la Plaza 9 de Julio. Sube al Cerro San Bernardo. Abre todos los días, aproximadamente de 10 a 20 hs.',
+      respuesta_es: 'El Teleférico San Bernardo sale del Parque San Martín, en Av. San Martín y Av. Hipólito Yrigoyen. Sube al Cerro San Bernardo. Abre todos los días, aproximadamente de 10 a 20 hs.',
       categoria: { key: 'aerialway', value: 'cable_car' },
       lugares: [
-        { nombre: 'Teleférico San Bernardo - Estación Base', direccion: 'San Martín 15', lat: -24.7880, lng: -65.4085 }
+        { nombre: 'Teleférico San Bernardo - Estación Base', direccion: 'Parque San Martín, Av. San Martín y Av. H. Yrigoyen', lat: -24.79386, lng: -65.40165 }
       ] },
 
     { keywords: ['alquiler','auto','car rental','rent a car','alquilar auto'],
@@ -153,10 +153,10 @@ const INTENTS = [
 
     // ==== ATRACCIONES TURÍSTICAS ====
     { keywords: ['cerro','san bernardo','mirador','vista','panorámico'],
-      respuesta_es: 'El Cerro San Bernardo tiene un mirador con vista panorámica de toda la ciudad. Se sube en Teleférico (San Martín 15) o en auto por Av. San Martín. Hay confitería arriba.',
+      respuesta_es: 'El Cerro San Bernardo tiene un mirador con vista panorámica de toda la ciudad. Se sube en teleférico desde el Parque San Martín, en auto, o a pie por la escalinata que está detrás del Monumento a Güemes. Hay confitería arriba.',
       categoria: { key: 'tourism', value: 'viewpoint' },
       lugares: [
-        { nombre: 'Mirador Cerro San Bernardo', direccion: 'Cerro San Bernardo (cima)', lat: -24.7850, lng: -65.3970 }
+        { nombre: 'Mirador Cerro San Bernardo', direccion: 'Cerro San Bernardo (cima)', lat: -24.78936, lng: -65.39259 }
       ] },
 
     { keywords: ['catedral','iglesia','templo','church','parroquia'],
@@ -464,7 +464,7 @@ const INTENTS = [
       lugares: [
         { nombre: 'Baños públicos Galería Paseo del Cabildo', direccion: 'Caseros 521', lat: -24.7884, lng: -65.4100 },
         { nombre: 'Baños públicos Plaza 9 de Julio', direccion: 'Plaza 9 de Julio', lat: -24.7887, lng: -65.4103 },
-        { nombre: 'Baños Terminal de Ómnibus', direccion: 'Av. Hipólito Yrigoyen, junto al Parque San Martín', lat: -24.7990, lng: -65.4000 }
+        { nombre: 'Baños Terminal de Ómnibus', direccion: 'Av. Hipólito Yrigoyen, junto al Parque San Martín', lat: -24.79551, lng: -65.39850 }
       ] },
 
     // ==== UNIVERSIDADES ====
@@ -1179,10 +1179,32 @@ async function wikiLookup(place) {
     }
 }
 
+// Foto de un lugar con el nombre del autor (lo pide la licencia)
+function fotoFicha(f) {
+    if (!f || !f.foto) return '';
+    return `<figure class="ficha-foto"><img src="${escapeHtml(f.foto)}" alt="Foto de ${escapeHtml(f.nombre)}" width="398" height="298" onerror="this.closest('figure').remove()">
+        <figcaption><a href="${escapeHtml(f.original)}" target="_blank" rel="noopener">Foto: ${escapeHtml(f.autor)} (recortada)</a></figcaption></figure>`;
+}
+// Lo que se lee de un lugar: cómo es hoy + un poco de historia
+function htmlFicha(f, practico, historia, lang, rotulo) {
+    return `${practico ? `<p class="resp-texto">${escapeHtml(practico)}</p>` : ''}
+        <p class="ficha-historia-tit">${escapeHtml(rotulo)}</p><p class="ficha-historia">${escapeHtml(historia)}</p>`;
+}
+
 // Muestra la reseña dentro de la ficha del lugar
 async function showHistory(place, box, targetLang) {
     box.classList.remove('hidden');
     box.innerHTML = '<p class="hist-estado">Buscando la reseña…</p>';
+    const ficha = LugaresSalta.deLugar(place);
+    if (ficha) {
+        box.innerHTML = `${fotoFicha(ficha)}<p class="hist-titulo">${escapeHtml(ficha.nombre)}</p><p class="hist-es">${escapeHtml(ficha.historia)}</p>`;
+        if (targetLang && targetLang !== 'auto' && targetLang !== 'es') {
+            translateText(ficha.historia, 'es', targetLang).then(t => {
+                if (t && t !== ficha.historia) box.insertAdjacentHTML('beforeend', `<p class="hist-target" lang="${escapeHtml(targetLang)}" dir="auto">${escapeHtml(t)}</p>`);
+            }, () => {});
+        }
+        return true;
+    }
     const info = await wikiLookup(place);
     if (info === undefined) {
         box.innerHTML = '<p class="hist-estado">No se pudo cargar la reseña. Se guarda cuando la ves con internet.</p>';
@@ -1208,15 +1230,73 @@ async function showHistory(place, box, targetLang) {
     return true;
 }
 
+// ===== ¿Nombró un lugar conocido? =====
+// Solo si la pregunta es sobre lugares: "un hotel cerca de la catedral" sigue siendo una búsqueda de hotel
+const VALORES_FICHA = new Set([...TOURIST_VALUES, 'park', 'stadium', 'craft', 'cable_car']);
+const VALORES_TRANSPORTE = new Set(['bus_station', 'aerodrome', 'station']);
+function buscarFicha(intent, ...textos) {
+    const f = LugaresSalta.porTexto(...textos);
+    if (!intent) return f;
+    const value = intent.categoria && intent.categoria.value;
+    const unico = (intent.lugares || []).length === 1 ? LugaresSalta.deLugar(intent.lugares[0]) : null;
+    // Pueblos y paseos con datos propios (Cafayate, Cachi, San Lorenzo…)
+    if (!value) return f && (intent.lugares || []).length && (intent.keywords || []).some(k => f.claves.includes(normText(k))) ? f : null;
+    if (VALORES_TRANSPORTE.has(value)) return value === 'station' && f && f.nombre === 'Tren a las Nubes' ? f : unico;
+    if (!VALORES_FICHA.has(value)) return null;
+    return f || null;
+}
+function intentDeFicha(intent, f) {
+    // Los datos útiles (horarios, cómo subir…) solo si son de ese mismo lugar
+    const propio = intent && (intent.lugares || []).length === 1 &&
+        (LugaresSalta.deLugar(intent.lugares[0]) === f || (f.nombre === 'Tren a las Nubes' && intent.categoria && intent.categoria.value === 'station'));
+    const base = propio ? intent : { respuesta_es: '' };
+    return { ...base, keywords: (intent && intent.keywords) || [f.nombre], categoria: (intent && intent.categoria) || { key: 'tourism', value: 'attraction' },
+        lugares: [{ nombre: f.nombre, direccion: f.direccion, lat: f.lat, lng: f.lng, ficha: f }] };
+}
+// Muestra el lugar en el momento; si la ubicación llega después, agrega la distancia
+async function mostrarFicha(f, intent, lang, opts, seq) {
+    const it = intentDeFicha(intent, f);
+    const gps = getUserPosition();
+    const pos = await Promise.race([gps, new Promise(r => setTimeout(r, 400, undefined))]);
+    if (seq !== translateSeq) return;
+    await showIntentResponse(it, pos && pos.lat, pos && pos.lng, lang, { ...opts, ficha: f });
+    if (pos === undefined) gps.then(p => {
+        const d = placesList.querySelector('.lugar-unico small');
+        if (!p || seq !== translateSeq || !d) return;
+        const m = distanciaMetros(p.lat, p.lng, f.lat, f.lng);
+        d.insertAdjacentHTML('afterend', `<small class="lugar-dist">${formatDistancia(m)}</small>`);
+    });
+}
+
+// Íconos de línea (en lugar de emojis)
+const ICONOS = {
+    ruta: '<path d="M12 21s7-6.5 7-11.5a7 7 0 0 0-14 0C5 14.500 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
+    qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6h-6v-2M18 17h2"/>',
+    libro: '<path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .500 8 2 2-1.500 5-2 8-2V4c-3 0-6 .500-8 2zM12 6v14"/>',
+    bus: '<rect x="5" y="4" width="14" height="13" rx="2"/><path d="M5 11h14M8 17v2M16 17v2M8.500 14h.01M15.500 14h.01"/>',
+    tel: '<path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>'
+};
+function icono(n) {
+    return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[n]}</svg>`;
+}
+
 // --- Mapa ---
 function initMap(lat, lng) {
     if (!map) {
         map = L.map('map').setView([lat, lng], 14);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap contributors © CARTO',
-            subdomains: 'abcd',
-            maxZoom: 19
+        // Con internet: OpenStreetMap (rápido y sin clave). Si una parte no carga o no hay señal,
+        // se usa el mapa oficial del IGN, que es el que se guarda con "Descargar todo".
+        const capa = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · IGN',
+            maxZoom: 19, keepBuffer: 4, updateWhenIdle: false
         }).addTo(map);
+        capa.on('tileerror', ev => {
+            if (ev.tile.dataset.respaldo) return;
+            ev.tile.dataset.respaldo = '1';
+            const { x, y, z } = ev.coords;
+            ev.tile.src = `https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG%3A3857@png/${z}/${x}/${2 ** z - 1 - y}.png`;
+        });
+        map.attributionControl.setPrefix(false);
         markersLayer = L.layerGroup().addTo(map);
     } else {
         map.setView([lat, lng], 14);
@@ -1641,12 +1721,34 @@ async function showIntentResponse(intent, userLat, userLng, targetLang, opts = {
     const hasTarget = targetLang && targetLang !== 'auto' && targetLang !== 'es';
     const fija = hasTarget && intent['respuesta_' + targetLang];
     const nombreIdioma = hasTarget ? langName(targetLang) : '';
-    intentResponse.innerHTML = `
+    const ficha = opts.ficha || null;
+    intentResponse.classList.toggle('con-ficha', !!ficha);
+    if (ficha) {
+        // Lugar conocido: foto, dirección, datos útiles e historia, todo junto
+        intentResponse.innerHTML = `
+            ${fotoFicha(ficha)}
+            <div class="intent-es">
+                <h2 class="ficha-nombre">${escapeHtml(ficha.nombre)}</h2>
+                <p class="ficha-dir">${escapeHtml(ficha.direccion)}</p>
+                ${htmlFicha(ficha, intent.respuesta_es, ficha.historia, 'es', 'Un poco de historia')}
+            </div>
+            ${hasTarget ? `<div class="intent-target" lang="${targetLang}" dir="auto"><p class="resp-idioma">Para el turista · ${escapeHtml(nombreIdioma)}</p><p class="cargando-txt">Traduciendo…</p></div>` : ''}`;
+        if (hasTarget) {
+            const el = intentResponse.querySelector('.intent-target');
+            const trad = t => t ? translateText(t, 'es', targetLang).catch(() => '') : Promise.resolve('');
+            Promise.all([fija ? Promise.resolve(fija) : trad(intent.respuesta_es), trad(ficha.historia), trad('Un poco de historia')]).then(([p, h, r]) => {
+                if (!el.isConnected) return;
+                if (!h && !p) { el.remove(); return; }
+                el.innerHTML = `<p class="resp-idioma">Para el turista · ${escapeHtml(nombreIdioma)}</p>` +
+                    (h ? htmlFicha(ficha, p, h, targetLang, r || 'Un poco de historia') : `<p class="resp-texto">${escapeHtml(p)}</p>`);
+            });
+        }
+    } else intentResponse.innerHTML = `
         <div class="intent-es">${formatRespuesta(intent.respuesta_es, 'es')}</div>
         ${fija ? `<div class="intent-target" lang="${targetLang}"><p class="resp-idioma">Para el turista · ${escapeHtml(nombreIdioma)}</p>${formatRespuesta(fija, targetLang)}</div>`
                : hasTarget ? `<div class="intent-target" lang="${targetLang}"><p class="resp-idioma">Para el turista · ${escapeHtml(nombreIdioma)}</p><p class="cargando-txt">Traduciendo…</p></div>` : ''}
     `;
-    if (hasTarget && !fija) {
+    if (hasTarget && !fija && !ficha) {
         const el = intentResponse.querySelector('.intent-target');
         translateText(intent.respuesta_es, 'es', targetLang).then(t => {
             if (!el.isConnected) return;
@@ -1655,7 +1757,7 @@ async function showIntentResponse(intent, userLat, userLng, targetLang, opts = {
             } else el.remove();
         }, () => { if (el.isConnected) el.remove(); });
     }
-    const terminos = opts.sinFiltro ? new Set() : terminosBuscados(opts.textos, intent);
+    const terminos = opts.sinFiltro || ficha ? new Set() : terminosBuscados(opts.textos, intent);
     enfocarRespuesta(intentResponse.querySelector('.intent-es'), terminos);
     const tgtBox = intentResponse.querySelector('.intent-target');
     if (tgtBox && terminos.size) {
@@ -1679,7 +1781,7 @@ async function showIntentResponse(intent, userLat, userLng, targetLang, opts = {
 
     const value = intent.categoria && intent.categoria.value;
     const tipoTexto = (TYPE_LABELS[value] || 'lugares').toLowerCase();
-    mapTitle.textContent = !intent.categoria ? 'Cómo llegar' : userLat ? `${TYPE_LABELS[value] || 'Lugares'} cerca tuyo` : 'Lugares de referencia';
+    mapTitle.textContent = ficha ? 'Dónde queda' : !intent.categoria ? 'Cómo llegar' : userLat ? `${TYPE_LABELS[value] || 'Lugares'} cerca tuyo` : 'Lugares de referencia';
 
     const baseLat = userLat || -24.7883;
     const baseLng = userLng || -65.4106;
@@ -1690,7 +1792,7 @@ async function showIntentResponse(intent, userLat, userLng, targetLang, opts = {
     // 1) Lugares reales alrededor del usuario
     let lugares = [];
     let sinServidor = false;
-    if (userLat && userLng && intent.categoria) {
+    if (userLat && userLng && intent.categoria && !ficha) {
         lugares = await searchPlaces(userLat, userLng, intent.categoria, radius => {
             updateStatus(`Buscando ${tipoTexto} en ${radius >= 1000 ? radius / 1000 + ' km' : radius + ' m'}…`);
         });
@@ -1699,6 +1801,8 @@ async function showIntentResponse(intent, userLat, userLng, targetLang, opts = {
 
     // 2) Lugares fijos de referencia (se agregan si no están repetidos)
     (intent.lugares || []).forEach(l => {
+        const f = LugaresSalta.deLugar(l);
+        if (f) l = { ...l, lat: f.lat, lng: f.lng, direccion: f.direccion };   // dirección y punto exactos
         const dup = lugares.some(x =>
             (Math.abs(x.lat - l.lat) < 0.0006 && Math.abs(x.lng - l.lng) < 0.0006) ||
             (normText(x.nombre) === normText(l.nombre) && distanciaMetros(x.lat, x.lng, l.lat, l.lng) < 1500));
@@ -1776,24 +1880,26 @@ async function showIntentResponse(intent, userLat, userLng, targetLang, opts = {
         bounds.push([l.lat, l.lng]);
 
         const li = document.createElement('li');
-        li.className = 'lugar';
+        li.className = ficha ? 'lugar lugar-unico' : 'lugar';
+        const fl = ficha || LugaresSalta.deLugar(l);
         const tel = l.telefono ? l.telefono.split(';')[0].trim() : '';
         li.innerHTML = `
             <div class="lugar-num" style="background:${color}">${i + 1}</div>
+            ${fl && fl.foto && !ficha ? `<img class="lugar-mini" src="${escapeHtml(fl.foto)}" alt="" width="72" height="72" loading="lazy" onerror="this.remove()">` : ''}
             <div class="lugar-info">
                 <strong>${nombre}</strong>
                 ${l.tipo && l.tipo !== l.nombre ? `<span class="lugar-tipo">${escapeHtml(l.tipo)}</span>` : ''}
                 ${l.emergencia ? '<span class="badge-guardia">Guardia</span>' : ''}
-                ${l.fuente === 'fijo' ? '<span class="badge-fijo">⭐ Recomendado</span>' : ''}
+                ${l.fuente === 'fijo' && !ficha ? '<span class="badge-fijo">Recomendado</span>' : ''}
                 <small>${escapeHtml(l.direccion)}</small>
                 ${l.distancia != null ? `<small class="lugar-dist">${formatDistancia(l.distancia)}</small>` : ''}
-                ${window.HSExtras ? HSExtras.hoursBlockHtml(l.horario) : ''}
+                ${window.HSExtras && (l.horario || !fl) ? HSExtras.hoursBlockHtml(l.horario) : ''}
                 <div class="lugar-acciones">
-                    ${TOURIST_VALUES.has(value) ? '<button type="button" class="btn-mini btn-historia">📖 Historia</button>' : ''}
-                    <button type="button" class="btn-mini btn-qr">📱 Mostrar QR</button>
-                    <a class="btn-mini" href="${linkComoLlegar(l)}" target="_blank" rel="noopener">🧭 Cómo llegar</a>
-                    ${l.distancia == null || (l.distancia > 900 && l.distancia < 40000) ? `<a class="btn-mini btn-bus" href="${linkColectivo(l)}" target="_blank" rel="noopener">🚌 En colectivo</a>` : ''}
-                    ${tel ? `<a class="btn-mini" href="tel:${tel.replace(/[^\d+]/g, '')}">📞 Llamar</a>` : ''}
+                    <a class="btn-accion principal" href="${linkComoLlegar(l)}" target="_blank" rel="noopener">${icono('ruta')}<span>Cómo llegar</span></a>
+                    <button type="button" class="btn-accion btn-qr">${icono('qr')}<span>Código QR</span></button>
+                    ${!ficha && (fl || TOURIST_VALUES.has(value)) ? `<button type="button" class="btn-accion btn-historia">${icono('libro')}<span>Historia</span></button>` : ''}
+                    ${l.distancia == null || (l.distancia > 900 && l.distancia < 40000) ? `<a class="btn-accion btn-bus" href="${linkColectivo(l)}" target="_blank" rel="noopener">${icono('bus')}<span>En colectivo</span></a>` : ''}
+                    ${tel ? `<a class="btn-accion" href="tel:${tel.replace(/[^\d+]/g, '')}">${icono('tel')}<span>Llamar</span></a>` : ''}
                 </div>
                 <div class="lugar-historia hidden"></div>
             </div>`;
@@ -1812,6 +1918,8 @@ async function showIntentResponse(intent, userLat, userLng, targetLang, opts = {
                 if (!box.classList.contains('hidden') && box.dataset.listo) { box.classList.add('hidden'); return; }
                 const ok = await showHistory(l, box, targetLang);
                 box.dataset.listo = ok ? '1' : '';
+                // Si se abrió sola y no hay reseña, no se muestra un cartel vacío
+                if (!ok && !ev.isTrusted) { box.classList.add('hidden'); btnH.remove(); return; }
                 // Si la abrió una persona, que se vea completa (la automática no mueve la pantalla)
                 if (ev.isTrusted) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
             });
@@ -1824,16 +1932,17 @@ async function showIntentResponse(intent, userLat, userLng, targetLang, opts = {
         // Encuadrar al usuario y los 5 más cercanos para que se vea bien el entorno
         map.fitBounds(bounds.slice(0, userLat ? 6 : bounds.length), { padding: [30, 30], maxZoom: 16 });
     } else {
-        map.setView(bounds[0], 15);
+        map.setView(bounds[0], ficha && ficha.lat > -24.7 || ficha && ficha.lat < -24.9 ? 11 : 15);
     }
 
     // En lugares turísticos se abre sola la reseña del más cercano
-    if (TOURIST_VALUES.has(value)) {
+    if (TOURIST_VALUES.has(value) && !ficha) {
         const primero = placesList.querySelector('.btn-historia');
         if (primero) primero.click();
     }
 
     const cerca = lugares[0];
+    if (ficha) { updateStatus('Listo. Mostrale la foto y la información al turista.'); return; }
     updateStatus(userLat && cerca.distancia != null
         ? `El más cercano: ${cerca.nombre}, a ${formatDistancia(cerca.distancia)}.`
         : `Mostrando ${lugares.length} lugares de referencia (activá la ubicación para ver los cercanos).`);
@@ -2004,7 +2113,10 @@ async function handleTranslate() {
             if (navigator.onLine && r.provider !== 'android') comprobarTraduccion(text, r.text, target, seq);
             // Si lo que escribiste es un lugar (catedral, museo, hospital…), muestra el mapa y la reseña
             const intentYo = detectIntent(text);
-            if (intentYo) {
+            const fichaYo = buscarFicha(intentYo, text);
+            if (fichaYo) {
+                await mostrarFicha(fichaYo, intentYo, target, { keepResult: true }, seq);
+            } else if (intentYo) {
                 updateStatus('Buscando el lugar cerca tuyo...');
                 const pos = await getUserPosition();
                 if (seq !== translateSeq) return;
@@ -2068,7 +2180,14 @@ async function handleTranslate() {
     const intent = detectIntent(textoEs, text);
     const targetForReply = visitorLang && visitorLang !== 'es' ? visitorLang : null;
 
-    if (intent) {
+    const ficha = buscarFicha(intent, textoEs, text);
+    if (ficha) {
+        // La traducción queda a la vista y debajo aparece el lugar
+        const origen = visitorLang ? langName(visitorLang).toUpperCase() : 'DETECTADO';
+        showResult(textoEs, 'es', `${origen} → ESPAÑOL`);
+        await mostrarFicha(ficha, intent, targetForReply, { keepResult: true }, seq);
+        if (aviso) updateStatus(aviso, true);
+    } else if (intent) {
         updateStatus(aviso || 'Obteniendo tu ubicación...', !!aviso);
         const pos = await getUserPosition();
         if (seq !== translateSeq) return;

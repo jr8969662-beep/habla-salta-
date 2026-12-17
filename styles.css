@@ -1018,3 +1018,66 @@ header { padding-left: calc(146px + env(safe-area-inset-left, 0px)); padding-rig
 /* --- Preparación automática --- */
 .offline-auto-label { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; font-weight: 700; color: var(--azul-oscuro); margin: 4px 0 6px; }
 .offline-auto-label select { height: 44px; font-size: .95rem; }
+
+
+/* --- Ficha de un lugar: foto, dirección e historia --- */
+.ico { width: 1.25em; height: 1.25em; flex: none; }
+.intent-response.con-ficha { padding: 0; overflow: hidden; border-left-width: 1px; border-left-color: var(--borde); gap: 0; }
+.con-ficha .intent-es, .con-ficha .intent-target { padding: 16px; }
+.ficha-foto { margin: 0; }
+.ficha-foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; max-height: 360px; object-fit: cover; background: var(--borde); }
+.ficha-foto figcaption { padding: 6px 16px 0; font-size: .78rem; text-align: left; }
+.ficha-foto a { color: var(--gris-texto); }
+.ficha-nombre { margin: 0; font-size: 1.35rem; font-weight: 800; line-height: 1.2; color: var(--azul-oscuro); }
+.ficha-dir { margin: 4px 0 12px; font-size: .98rem; color: var(--gris-texto); }
+.con-ficha .resp-texto { font-size: 1.02rem; }
+.ficha-historia-tit { margin: 14px 0 4px; font-size: 1rem; font-weight: 800; color: var(--rojo); }
+.resp-idioma + .ficha-historia-tit, .ficha-dir + .ficha-historia-tit { margin-top: 0; }
+.ficha-historia { margin: 0; font-size: 1.02rem; line-height: 1.55; color: var(--gris-texto); }
+.lugar-historia .ficha-foto { margin: -10px -12px 10px; overflow: hidden; border-radius: 10px 10px 0 0; }
+.lugar-historia .ficha-foto figcaption { padding: 6px 12px 0; }
+
+/* --- Lista de lugares y botones --- */
+.places-list .lugar { position: relative; }
+.lugar-info { flex: 1 1 0; font-size: .95rem; }
+.lugar-mini ~ .lugar-info > :is(strong, small, span) { margin-right: 84px; }
+.lugar-mini ~ .lugar-info > .lugar-acciones { margin-top: 14px; }
+.places-list li strong { font-size: 1.08rem; }
+.places-list li small { font-size: .92rem; }
+.lugar-mini { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; position: absolute; top: 12px; right: 12px; }
+.lugar-unico .lugar-num { display: none; }
+.lugar-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.btn-accion {
+    display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 10px;
+    border: 1px solid var(--borde); border-radius: 12px; background: var(--celeste); color: var(--azul-oscuro);
+    font: inherit; font-size: .95rem; font-weight: 700; line-height: 1.15; text-align: center; text-decoration: none; cursor: pointer;
+}
+.btn-accion:hover { border-color: var(--azul-oscuro); }
+.btn-accion.principal { grid-column: 1 / -1; background: #B3132B; border-color: #B3132B; color: #fff; font-size: 1.02rem; }
+.btn-accion.principal:hover { background: #8E0E22; }
+.btn-accion:focus-visible, .qr-panel button:focus-visible, .qr-panel a:focus-visible { outline: 3px solid var(--azul-claro); outline-offset: 2px; }
+#map { height: 220px; background: #E8E6E1; }
+[data-theme="dark"] #map { background: #232124; }
+[data-theme="dark"] .leaflet-tile { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.88) saturate(.55); }
+.leaflet-control-attribution { font-size: 10px; }
+
+/* --- QR para el turista --- */
+.qr-box { padding-top: 22px; }
+.qr-foto { display: block; width: calc(100% + 36px); height: 150px; margin: -22px -18px 14px; object-fit: cover; border-radius: 22px 22px 0 0; }
+.qr-cerrar { z-index: 1; width: 44px; height: 44px; background: rgba(255, 255, 255, .94); }
+.qr-foto ~ .qr-nombre { margin: 0 0 4px; }
+.qr-modos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 14px 0 4px; }
+.qr-modos button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 60px; padding: 6px 4px;
+    border: 1px solid #CFCBC4; border-radius: 12px; background: #fff; color: #23262B; font: inherit; font-size: .88rem; font-weight: 700; line-height: 1.15; cursor: pointer;
+}
+.qr-modos .ico { width: 22px; height: 22px; }
+.qr-modos button[aria-pressed="true"] { background: #B3132B; border-color: #B3132B; color: #fff; }
+.qr-code { width: min(66vw, 270px); }
+.qr-botones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.qr-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 60px; padding: 8px 4px;
+    font: inherit; font-size: .88rem; font-weight: 700; line-height: 1.15; text-align: center;
+}
+.lugar:not(.lugar-unico) > .lugar-num { position: absolute; top: 12px; left: 12px; }
+.lugar:not(.lugar-unico) > .lugar-info > :is(strong, small, span, .lugar-horario-box) { margin-left: 34px; }

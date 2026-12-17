@@ -411,53 +411,77 @@
     }
     function close() { if (panel) panel.classList.add('hidden'); }
 
-    async function showPlaceQR(l, lang) {
-        const el = ensurePanel();
-        const url = routeUrl(l);
+    const I = {
+        pie: '<circle cx="13" cy="4" r="1.500"/><path d="M13 8l-3 5 3 3v5M10 13l-2 8M13 9l3 3h3M10 9l-3 2v3"/>',
+        auto: '<path d="M5 16v2M19 16v2M3 16h18v-4l-2-1-2-5H7l-2 5-2 1zM7 13h.01M17 13h.01"/>',
+        bus: '<rect x="5" y="4" width="14" height="13" rx="2"/><path d="M5 11h14M8 17v2M16 17v2"/>',
+        copiar: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+        enviar: '<path d="M4 12l16-8-6 16-3-7z"/>',
+        mapa: '<path d="M12 21s7-6.500 7-11.500a7 7 0 0 0-14 0C5 14.500 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>'
+    };
+    const ic = n => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+    const MODOS = [['walking', 'pie', 'A pie'], ['transit', 'bus', 'En colectivo'], ['driving', 'auto', 'En auto']];
+
+    let qrSeq = 0;
+    function showPlaceQR(l, lang) {
+        const el = ensurePanel(), seq = ++qrSeq;
         const parsed = parseHours(l.horario);
         const st = hoursStatus(parsed);
-        const hasT = lang && lang !== 'auto' && lang !== 'es';
-
-        let svg = '';
-        try { svg = qrSvg(url); } catch (e) { svg = ''; }
-
-        // Texto base (español) y traducciones en paralelo
-        const baseCaption = 'Escaneá el código con tu celular para ver cómo llegar';
-        const baseDist = l.distancia != null && typeof formatDistancia === 'function' ? formatDistancia(l.distancia) : '';
-        const baseHorarios = 'Días y horarios';
-        const baseCerrado = 'Cerrado';
-        const [caption, dist, estado, horariosTit, cerrado] = await Promise.all([
-            tr(baseCaption, lang), baseDist ? tr(baseDist, lang) : '',
-            st ? tr(st.text, lang) : '', parsed ? tr(baseHorarios, lang) : '', parsed ? tr(baseCerrado, lang) : ''
-        ]);
-
-        const waText = `${l.nombre}\n${l.direccion && !/no disponible/i.test(l.direccion) ? l.direccion + '\n' : ''}${url}`;
-        const wa = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+        const hasT = !!(lang && lang !== 'auto' && lang !== 'es');
         const locale = hasT ? lang : 'es';
+        const ficha = window.LugaresSalta ? LugaresSalta.deLugar(l) : null;
+        const dir = l.direccion && !/no disponible/i.test(l.direccion) ? l.direccion : '';
+        const dist = l.distancia != null && typeof formatDistancia === 'function' ? formatDistancia(l.distancia) : '';
+        const CAPTION = 'Escaneá el código con tu celular para ver cómo llegar';
+        // Cerca se va caminando; lejos, en auto
+        let modo = l.distancia != null && l.distancia > 2500 || ficha && (ficha.lat > -24.7 || ficha.lat < -24.86) ? 'driving' : 'walking';
+        const url = () => routeUrl(l).replace(/travelmode=\w+/, 'travelmode=' + modo);
+        const texto = () => `${l.nombre}\n${dir ? dir + '\n' : ''}${url()}`;
 
         el.innerHTML = `
             <div class="qr-box">
                 <button type="button" class="qr-cerrar" aria-label="Cerrar">✕</button>
+                ${ficha && ficha.foto ? `<img class="qr-foto" src="${esc(ficha.foto)}" alt="" onerror="this.remove()">` : ''}
                 <h2 class="qr-nombre">${esc(l.nombre)}</h2>
-                ${l.direccion && !/no disponible/i.test(l.direccion) ? `<p class="qr-dir">${esc(l.direccion)}</p>` : ''}
-                ${dist ? `<p class="qr-dist">📍 ${esc(dist)}</p>` : ''}
-                ${st ? `<p class="qr-estado ${st.open ? 'abierto' : 'cerrado'}">${st.open ? '🟢' : '🔴'} ${esc(estado)}</p>` : ''}
-                <div class="qr-code">${svg || '<p>No se pudo generar el QR.</p>'}</div>
-                <p class="qr-texto">${esc(caption)}</p>
-                ${hasT && caption !== baseCaption ? `<p class="qr-texto-es">${esc(baseCaption)}</p>` : ''}
-                ${parsed ? `<details class="qr-semana"><summary>🕒 ${esc(horariosTit)}</summary>${weekTableHtml(parsed, locale, esc(cerrado))}</details>` : ''}
+                ${dir ? `<p class="qr-dir">${esc(dir)}</p>` : ''}
+                ${dist ? `<p class="qr-dist" data-t="${esc(dist)}">${esc(dist)}</p>` : ''}
+                ${st ? `<p class="qr-estado ${st.open ? 'abierto' : 'cerrado'}" data-t="${esc(st.text)}">${esc(st.text)}</p>` : ''}
+                <div class="qr-modos" role="group" aria-label="Cómo va a ir">
+                    ${MODOS.map(([m, i, t]) => `<button type="button" data-modo="${m}">${ic(i)}<span data-t="${t}">${t}</span></button>`).join('')}
+                </div>
+                <div class="qr-code"></div>
+                <p class="qr-texto" data-t="${CAPTION}">${CAPTION}</p>
+                ${hasT ? `<p class="qr-texto-es">${CAPTION}</p>` : ''}
+                ${parsed ? `<details class="qr-semana"><summary data-t="Días y horarios">Días y horarios</summary>${weekTableHtml(parsed, locale, 'Cerrado')}</details>` : ''}
                 <div class="qr-botones">
-                    <a class="qr-btn" href="${wa}" target="_blank" rel="noopener">💬 WhatsApp</a>
-                    ${navigator.share ? '<button type="button" class="qr-btn qr-share">↗ Compartir</button>' : ''}
-                    <a class="qr-btn" href="${url}" target="_blank" rel="noopener">🧭 Google Maps</a>
+                    <a class="qr-btn qr-wa" target="_blank" rel="noopener">${ic('enviar')}WhatsApp</a>
+                    <button type="button" class="qr-btn qr-copiar">${ic('copiar')}<span>Copiar enlace</span></button>
+                    <a class="qr-btn qr-maps" target="_blank" rel="noopener">${ic('mapa')}Abrir mapa</a>
                 </div>
             </div>`;
+        function pintar() {
+            let svg = '';
+            try { svg = qrSvg(url()); } catch (e) { svg = '<p>No se pudo generar el QR.</p>'; }
+            el.querySelector('.qr-code').innerHTML = svg;
+            el.querySelector('.qr-wa').href = 'https://wa.me/?text=' + encodeURIComponent(texto());
+            el.querySelector('.qr-maps').href = url();
+            el.querySelectorAll('[data-modo]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modo === modo)));
+        }
+        pintar();
+        el.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => { modo = b.dataset.modo; pintar(); }));
         el.querySelector('.qr-cerrar').addEventListener('click', close);
-        const sh = el.querySelector('.qr-share');
-        if (sh) sh.addEventListener('click', () => {
-            navigator.share({ title: l.nombre, text: waText }).catch(() => {});
+        const cop = el.querySelector('.qr-copiar');
+        cop.addEventListener('click', async () => {
+            const t = cop.querySelector('span');
+            try { await navigator.clipboard.writeText(url()); t.textContent = 'Copiado'; } catch (e) { t.textContent = 'No se pudo copiar'; }
+            setTimeout(() => { t.textContent = 'Copiar enlace'; }, 1800);
         });
         el.classList.remove('hidden');
+        // El QR aparece al instante; los textos se traducen después
+        if (hasT) el.querySelectorAll('[data-t]').forEach(async n => {
+            const t = await tr(n.dataset.t, lang);
+            if (seq === qrSeq && t) n.textContent = t;
+        });
     }
 
     /* Bloque de horario para la lista de lugares (en español, para quien atiende) */

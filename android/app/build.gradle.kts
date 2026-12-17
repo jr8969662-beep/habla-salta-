@@ -73,13 +73,17 @@ abstract class CopyWebTask : DefaultTask() {
         val out = outputDir.get().asFile.resolve("www")
         out.deleteRecursively()
         out.mkdirs()
-        webFiles.forEach { it.copyTo(out.resolve(it.name), overwrite = true) }
+        webFiles.forEach {
+            // Las fotos de los lugares van en su carpeta
+            val destino = if (it.parentFile.name == "fotos") out.resolve("fotos/" + it.name) else out.resolve(it.name)
+            it.copyTo(destino, overwrite = true)
+        }
     }
 }
 
 val copyWeb = tasks.register<CopyWebTask>("copyWeb") {
     webFiles.from(fileTree(rootProject.projectDir.parentFile) {
-        include("index.html", "*.js", "*.css", "*.jpg", "*.png", "manifest.json")
+        include("index.html", "*.js", "*.css", "*.jpg", "*.png", "manifest.json", "fotos/*.jpg")
     })
 }
 

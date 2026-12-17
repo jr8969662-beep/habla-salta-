@@ -1,8 +1,9 @@
 // offline.js — Descarga todo para usar Hablá Salta sin internet.
 
 const OFFLINE_META_KEY = 'hablaSaltaOffline';
-const TILE_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
-const TILE_SUBDOMAINS = ['a', 'b', 'c', 'd'];
+// Mapa oficial del IGN (Argenmap): libre y sin clave. OpenStreetMap no permite descargas masivas,
+// por eso se usa para ver con internet y este para guardar.
+const TILE_URL = 'https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG%3A3857@png/{z}/{x}/{-y}.png';
 
 // Zonas a descargar: [nombre, sur, oeste, norte, este, zoomMin, zoomMax]
 const OFFLINE_AREAS = [
@@ -28,8 +29,7 @@ function tileUrls() {
             const y0 = lat2tile(n, z), y1 = lat2tile(s, z);
             for (let x = x0; x <= x1; x++) {
                 for (let y = y0; y <= y1; y++) {
-                    const sub = TILE_SUBDOMAINS[(x + y) % TILE_SUBDOMAINS.length];
-                    urls.add(TILE_URL.replace('{s}', sub).replace('{z}', z).replace('{x}', x).replace('{y}', y));
+                    urls.add(TILE_URL.replace('{z}', z).replace('{x}', x).replace('{-y}', 2 ** z - 1 - y));
                 }
             }
         }
@@ -354,7 +354,8 @@ async function startOfflineDownload(opts) {
         setOfflineStatus('Guardando la app…'); setPill('Guardando la app…');
         await registerSW();
         const appCache = await caches.open('hs-app-v1');
-        await Promise.allSettled(['./', './index.html', './styles.css', './script.js', './offline.js', './extras.js', './lugares-offline.js',
+        await Promise.allSettled(['./', './index.html', './styles.css', './script.js', './offline.js', './extras.js', './lugares-offline.js', './lugares-salta.js',
+            ...LugaresSalta.lista.filter(l => l.foto).map(l => './' + l.foto),
             './manifest.json', './version.js', './salta-fondo.jpg', './icon-192.png', './icon-512.png',
             'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
             'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
@@ -509,6 +510,7 @@ async function startOfflineDownload(opts) {
         if (langsNativos) meta.traductor = langsNativos;
         meta.fecha = Date.now();
         meta.tiles = r.ok;
+        meta.mapa = 'ign';
         meta.tilesTotal = urls.length;
         meta.lugares = nLugares || meta.lugares || 0;
         if (nResenas) meta.resenas = nResenas;
@@ -777,7 +779,17 @@ async function intentarAuto() {
     startOfflineDownload({ auto: true });
 }
 
+// El mapa guardado antes era de otro proveedor que ahora pide clave: se borra y se vuelve a bajar
+async function renovarMapaViejo() {
+    const meta = getOfflineMeta();
+    if (!meta || meta.mapa === 'ign') return;
+    meta.mapa = 'ign'; meta.tiles = 0; meta.incompleto = true;
+    setOfflineMeta(meta);
+    try { await caches.delete('hs-tiles'); } catch (e) {}
+}
+
 (function setupOffline() {
+    renovarMapaViejo();
     // El paso del traductor solo existe dentro de la app Android
     const pasoTraductor = document.getElementById('paso-traductor');
     if (pasoTraductor && NATIVE_OFFLINE) pasoTraductor.hidden = false;

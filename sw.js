@@ -5,7 +5,7 @@ const TILE_CACHE = 'hs-tiles';
 const DATA_CACHE = 'hs-data';
 
 const APP_FILES = [
-    './', './index.html', './styles.css', './script.js', './offline.js', './extras.js',
+    './', './index.html', './styles.css', './script.js', './offline.js', './extras.js', './lugares-salta.js',
     './manifest.json', './version.js', './salta-fondo.jpg', './icon-192.png', './icon-512.png',
     'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
     'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
@@ -32,7 +32,7 @@ self.addEventListener('activate', event => {
 });
 
 function isTile(url) {
-    return /basemaps\.cartocdn\.com|tile\.openstreetmap\.org/.test(url.hostname);
+    return /wms\.ign\.gob\.ar|tile\.openstreetmap\.org/.test(url.hostname);
 }
 
 self.addEventListener('fetch', event => {
