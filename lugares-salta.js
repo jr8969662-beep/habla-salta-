@@ -5,7 +5,7 @@
    Las fotos son de Wikimedia Commons: hay que dejar el nombre del autor. */
 (function () {
     const LUGARES = [
-        {"nombre": "Cerro San Bernardo", "direccion": "Cam. Cerro San Bernardo, Salta", "lat": -24.78936, "lng": -65.39259, "claves": ["cerro san bernardo", "cerro san bernando", "san bernardo hill", "mount san bernardo", "cerro bernardo", "el cerro", "the hill", "mirador", "viewpoint", "lookout", "panoramic view"], "historia": "Toma su nombre de San Bernardo, patrono de la ciudad en sus primeros años, que tenía una ermita donde hoy está el convento. La cruz de la cima se colocó en 1901 y el teleférico funciona desde 1988. Está a unos 1450 metros sobre el nivel del mar.", "foto": "fotos/cerro-san-bernardo.jpg", "autor": "Adam Jones, CC BY-SA 3.0", "original": "https://commons.wikimedia.org/wiki/File:Cable_Car_to_the_Cerro_San_Bernardo_-_Salta_-_Argentina.jpg"},
+        {"nombre": "Cerro San Bernardo", "direccion": "Cam. Cerro San Bernardo, Salta", "lat": -24.78936, "lng": -65.39259, "claves": ["san bernardo", "cerro san bernardo", "cerro san bernando", "san bernardo hill", "mount san bernardo", "cerro bernardo", "el cerro", "the hill", "mirador", "viewpoint", "lookout", "panoramic view"], "historia": "Toma su nombre de San Bernardo, patrono de la ciudad en sus primeros años, que tenía una ermita donde hoy está el convento. La cruz de la cima se colocó en 1901 y el teleférico funciona desde 1988. Está a unos 1450 metros sobre el nivel del mar.", "foto": "fotos/cerro-san-bernardo.jpg", "autor": "Adam Jones, CC BY-SA 3.0", "original": "https://commons.wikimedia.org/wiki/File:Cable_Car_to_the_Cerro_San_Bernardo_-_Salta_-_Argentina.jpg"},
         {"nombre": "Teleférico San Bernardo", "direccion": "Av. San Martín y Av. Hipólito Yrigoyen, Parque San Martín", "lat": -24.79386, "lng": -65.40165, "claves": ["teleferico", "telesferico", "cable car", "cableway", "gondola", "funicular"], "historia": "Se inauguró el 12 de enero de 1988. Sale del Parque San Martín y en unos ocho minutos llega a la cima del cerro San Bernardo, tras recorrer poco más de un kilómetro y subir casi 285 metros.", "foto": "fotos/teleferico-san-bernardo.jpg", "autor": "diametrik, CC BY 2.0", "original": "https://commons.wikimedia.org/wiki/File:Telef%C3%A9rico_de_la_ciudad_de_Salta_01.jpg"},
         {"nombre": "Terminal de Ómnibus de Salta", "direccion": "Av. Hipólito Yrigoyen 339, Salta", "lat": -24.79551, "lng": -65.3985, "claves": ["terminal de omnibus", "terminal de buses", "terminal de colectivos", "terminal de micros", "terminal de autobuses", "estacion de autobuses", "estacion de omnibus", "bus terminal", "bus station", "coach station", "la terminal", "terminal"], "historia": "Está junto al Parque San Martín, al pie del cerro San Bernardo y cerca del teleférico. Desde acá salen los micros a otras provincias, al interior de Salta y a destinos internacionales."},
         {"nombre": "Aeropuerto Martín Miguel de Güemes", "direccion": "Ruta Nacional 51, km 5, Salta", "lat": -24.8444395, "lng": -65.4785002, "claves": ["aeropuerto", "airport"], "historia": "Está a unos 10 km al sudoeste del centro y es de los más transitados del norte argentino. Lleva el nombre del general salteño que defendió la frontera norte en la guerra de la Independencia.", "foto": "fotos/aeropuerto-martin-miguel-de-guemes.jpg", "autor": "Laura Fiorucci, CC BY-SA 4.0", "original": "https://commons.wikimedia.org/wiki/File:Aeropuerto_Internacional_de_Salta_Mart%C3%ADn_Miguel_de_G%C3%BCemes_16.jpg"},
@@ -67,11 +67,37 @@
         .replace(/’/g, "'").replace(/[^\p{L}\p{N}']+/gu, ' ').trim() + ' ';
     const CLAVES = LUGARES.flatMap(l => l.claves.map(c => ({ l, c: norm(c) }))).sort((a, b) => b.c.length - a.c.length);
 
+    // Letras de diferencia entre dos palabras (cuenta también dos letras cambiadas de lugar)
+    function diferencia(a, b) {
+        const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+        for (let j = 0; j <= b.length; j++) d[0][j] = j;
+        for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+            d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+            if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+        }
+        return d[a.length][b.length];
+    }
+    // Palabras comunes que se parecen a otras ("estado", "terminar", "salidas"): solo valen bien escritas
+    const COMUNES = new Set(['estadio', 'stadium', 'terminal', 'teatro', 'theater', 'theatre', 'mirador', 'lookout', 'viewpoint', 'convent',
+        'momias', 'mummies', 'winery', 'wineries', 'bodegas', 'molinos', 'salinas', 'legislature', 'handicrafts', 'artesanias', 'gondola', 'funicular', 'anfiteatro', 'bellas', 'artes']);
+    const parecidas = (p, c) => p === c || (c.length >= 5 && !COMUNES.has(c) && p.length >= 4 && diferencia(p, c) <= (c.length >= 8 ? 2 : 1));
+    function casi(frase, clave) {
+        const p = frase.trim().split(' '), c = clave.trim().split(' ');
+        if (c.length === 1 && (c[0].length < 7 || COMUNES.has(c[0]))) return false;
+        for (let i = 0; i + c.length <= p.length; i++) if (c.every((w, k) => parecidas(p[i + k], w))) return true;
+        return false;
+    }
+    function soloNombre(frase) {
+        return frase.length >= 7 ? LUGARES.find(l => l.claves.some(c => norm(c).includes(frase))) : null;
+    }
+
     // ¿La frase nombra un lugar? Gana el nombre más largo ("convento san bernardo" antes que "san bernardo")
     function porTexto(...textos) {
         const t = textos.filter(Boolean).map(norm);
-        const r = CLAVES.find(k => t.some(x => x.includes(k.c)));
-        return r ? r.l : null;
+        const r = CLAVES.find(k => t.some(x => x.includes(k.c)))
+            || CLAVES.find(k => t.some(x => casi(x, k.c)))          // con errores de tipeo
+            || t.map(soloNombre).find(Boolean);                      // escribió solo una parte del nombre
+        return r ? (r.l || r) : null;
     }
     // ¿Este lugar del mapa es uno de los nuestros? (evita "Hotel Catedral" o "Farmacia San Francisco")
     const AJENO = /\b(hotel|hostel|hostal|apart|farmacia|restaurante?|bar|cafe|confiteria|banco|kiosco|cajero|colegio|escuela|peluqueria|estacionamiento|parada)\b/;

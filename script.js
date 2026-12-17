@@ -153,7 +153,7 @@ const INTENTS = [
 
     // ==== ATRACCIONES TURÍSTICAS ====
     { keywords: ['cerro','san bernardo','mirador','vista','panorámico'],
-      respuesta_es: 'El Cerro San Bernardo tiene un mirador con vista panorámica de toda la ciudad. Se sube en teleférico desde el Parque San Martín, en auto, o a pie por la escalinata que está detrás del Monumento a Güemes. Hay confitería arriba.',
+      respuesta_es: 'El Cerro San Bernardo tiene un mirador con vista panorámica de toda la ciudad. Se sube en teleférico desde el Parque San Martín, en auto, o a pie por la escalinata que está detrás del Monumento a Güemes. En la cima hay un café.',
       categoria: { key: 'tourism', value: 'viewpoint' },
       lugares: [
         { nombre: 'Mirador Cerro San Bernardo', direccion: 'Cerro San Bernardo (cima)', lat: -24.78936, lng: -65.39259 }
@@ -1245,11 +1245,17 @@ function buscarFicha(intent, ...textos) {
     if (!VALORES_FICHA.has(value)) return null;
     return f || null;
 }
+// Respuestas que hablan del lugar en sí (no "taxis" ni "baños" que quedan ahí)
+function VALORES_DATOS(i) {
+    const v = i.categoria && i.categoria.value;
+    return !v || VALORES_FICHA.has(v) || VALORES_TRANSPORTE.has(v);
+}
 function intentDeFicha(intent, f) {
     // Los datos útiles (horarios, cómo subir…) solo si son de ese mismo lugar
     const propio = intent && (intent.lugares || []).length === 1 &&
         (LugaresSalta.deLugar(intent.lugares[0]) === f || (f.nombre === 'Tren a las Nubes' && intent.categoria && intent.categoria.value === 'station'));
-    const base = propio ? intent : { respuesta_es: '' };
+    const suyo = INTENTS.find(i => (i.lugares || []).length === 1 && LugaresSalta.deLugar(i.lugares[0]) === f && VALORES_DATOS(i));
+    const base = propio ? intent : suyo || { respuesta_es: '' };
     return { ...base, keywords: (intent && intent.keywords) || [f.nombre], categoria: (intent && intent.categoria) || { key: 'tourism', value: 'attraction' },
         lugares: [{ nombre: f.nombre, direccion: f.direccion, lat: f.lat, lng: f.lng, ficha: f }] };
 }
@@ -2096,6 +2102,8 @@ async function handleTranslate() {
     if (direction === 'fromEs') {
         const target = langCode !== 'auto' ? langCode : lastVisitorLang;
         if (!target) {
+            const it = detectIntent(text), f = buscarFicha(it, text);
+            if (f) { await mostrarFicha(f, it, null, {}, seq); if (seq !== translateSeq) return; }
             updateStatus('Elegí arriba el idioma del turista (o traducí primero algo que él diga).', true);
             idiomaSelect.focus();
             return;
@@ -2145,6 +2153,8 @@ async function handleTranslate() {
         if (langCode !== 'auto' && r.detected && r.detected !== langCode) {
             if (r.detected === 'es' && palabras >= 3) {
                 if (seq !== translateSeq) return;
+                const it = detectIntent(text), f = buscarFicha(it, text);
+                if (f) { await mostrarFicha(f, it, langCode, {}, seq); return; }
                 updateStatus('Esto ya está en español. ¿Se lo querés decir al turista?', true);
                 showRetry('🙋 Sí, traducírselo a él', () => {
                     setDirection('fromEs');
