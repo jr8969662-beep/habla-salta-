@@ -550,7 +550,7 @@ async function deleteOfflineData() {
         const langs = ((getOfflineMeta() || {}).traductor || []).join(',');
         if (langs) { try { await nativeCall('deleteModels', [langs], 60000); } catch (e) {} }
     }
-    await Promise.all(['hs-tiles', 'hs-data'].map(k => caches.delete(k)));
+    await Promise.all(['hs-tiles', 'hs-data', 'hs-fotos'].map(k => caches.delete(k)));
     try { localStorage.removeItem(OFFLINE_META_KEY); localStorage.removeItem(EN_CURSO_KEY); } catch (e) {}
     offlinePlacesData = null;
     ['app', 'mapa', 'lugares', 'resenas', 'traductor', 'frases'].forEach(s => { setStep(s, ''); setStepDetail(s, ''); });

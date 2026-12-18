@@ -57,6 +57,23 @@ self.addEventListener('fetch', event => {
         return;
     }
 
+    // Fotos de los lugares: la que ya se vio queda guardada y se ve también sin señal
+    if (url.hostname === 'commons.wikimedia.org' && url.pathname.includes('/Special:FilePath/')) {
+        event.respondWith((async () => {
+            const cache = await caches.open('hs-fotos');
+            const hit = await cache.match(req.url);
+            if (hit) return hit;
+            try {
+                const res = await fetch(req.url, { mode: 'cors', credentials: 'omit' });
+                if (res.ok) cache.put(req.url, res.clone());
+                return res;
+            } catch (e) {
+                return fetch(req).catch(() => new Response('', { status: 504 }));
+            }
+        })());
+        return;
+    }
+
     // Archivos de la app: internet primero (para recibir actualizaciones), si falla, lo guardado
     const isApp = url.origin === self.location.origin || url.hostname === 'unpkg.com';
     if (isApp) {

@@ -1186,12 +1186,98 @@ async function wikiLookup(place) {
     }
 }
 
-// Foto de un lugar con el nombre del autor (lo pide la licencia)
+// Fotos de un lugar: una grande y hasta dos más. Al tocarlas se abren en pantalla completa
 function fotoFicha(f) {
-    if (!f || !f.foto) return '';
-    return `<figure class="ficha-foto"><img src="${escapeHtml(f.foto)}" alt="Foto de ${escapeHtml(f.nombre)}" width="398" height="298" onerror="this.closest('figure').remove()">
-        <figcaption><a href="${escapeHtml(f.original)}" target="_blank" rel="noopener">Foto: ${escapeHtml(f.autor)} (recortada)</a></figcaption></figure>`;
+    const fs = LugaresSalta.fotos(f);
+    if (!fs.length) return '';
+    const n = escapeHtml(f.nombre);
+    const boton = (x, i, clase) => `<button type="button" class="${clase}" data-visor="${i}" data-lugar="${n}" aria-label="Ver foto ${i + 1} de ${fs.length} en pantalla completa">
+        <img src="${escapeHtml(x.chica)}" alt="Foto ${i + 1} de ${n}" ${i ? 'loading="lazy"' : 'width="398" height="298"'} onerror="this.parentNode.remove()">${i ? '' : `<span class="foto-aviso">${ICONO_AMPLIAR}Tocá para mostrarle al turista</span>`}</button>`;
+    return `<div class="ficha-foto">${boton(fs[0], 0, 'foto-principal')}
+        ${fs.length > 1 ? `<div class="foto-mas">${fs.slice(1).map((x, i) => boton(x, i + 1, 'foto-otra')).join('')}</div>` : ''}
+        <p class="foto-credito"><a href="${escapeHtml(fs[0].original)}" target="_blank" rel="noopener">Foto: ${escapeHtml(fs[0].autor)} (recortada)</a></p></div>`;
 }
+const ICONO_AMPLIAR = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+
+// ===== Visor de fotos en pantalla completa =====
+const Visor = (() => {
+    let caja = null, tira, fotos = [], actual = 0, volverA = null;
+    function crear() {
+        caja = document.createElement('div');
+        caja.className = 'visor hidden';
+        caja.setAttribute('role', 'dialog');
+        caja.setAttribute('aria-modal', 'true');
+        caja.setAttribute('aria-label', 'Fotos del lugar');
+        caja.innerHTML = `<div class="visor-tira" tabindex="-1"></div>
+            <button type="button" class="visor-cerrar" aria-label="Cerrar">✕</button>
+            <button type="button" class="visor-flecha ant" aria-label="Foto anterior">‹</button>
+            <button type="button" class="visor-flecha sig" aria-label="Foto siguiente">›</button>
+            <div class="visor-pie"><p class="visor-nombre"></p><p class="visor-dir"></p><div class="visor-puntos" aria-hidden="true"></div><a class="visor-credito" target="_blank" rel="noopener"></a></div>`;
+        document.body.appendChild(caja);
+        tira = caja.querySelector('.visor-tira');
+        caja.querySelector('.visor-cerrar').addEventListener('click', cerrar);
+        caja.querySelector('.ant').addEventListener('click', () => ir(actual - 1));
+        caja.querySelector('.sig').addEventListener('click', () => ir(actual + 1));
+        tira.addEventListener('scroll', () => {
+            const i = Math.round(tira.scrollLeft / (tira.clientWidth || 1));
+            if (i !== actual) { actual = i; pintar(); }
+        });
+        document.addEventListener('keydown', e => {
+            if (caja.classList.contains('hidden')) return;
+            if (e.key === 'Escape') cerrar();
+            if (e.key === 'ArrowLeft') ir(actual - 1);
+            if (e.key === 'ArrowRight') ir(actual + 1);
+        });
+        // El botón "atrás" del celular cierra la foto, no la app
+        window.addEventListener('popstate', () => { if (!caja.classList.contains('hidden')) ocultar(); });
+    }
+    function ir(i, modo = 'smooth') {
+        if (i < 0 || i >= fotos.length) return;
+        tira.scrollTo({ left: i * tira.clientWidth, behavior: modo });
+    }
+    function pintar() {
+        const f = fotos[actual];
+        if (!f) return;
+        caja.querySelector('.ant').hidden = actual === 0;
+        caja.querySelector('.sig').hidden = actual >= fotos.length - 1;
+        caja.querySelector('.visor-puntos').innerHTML = fotos.length > 1 ? fotos.map((_, i) => `<i class="${i === actual ? 'on' : ''}"></i>`).join('') : '';
+        const c = caja.querySelector('.visor-credito');
+        c.textContent = 'Foto: ' + f.autor; c.href = f.original;
+    }
+    function abrir(lugar, i) {
+        if (!caja) crear();
+        fotos = LugaresSalta.fotos(lugar);
+        if (!fotos.length) return;
+        volverA = document.activeElement;
+        caja.querySelector('.visor-nombre').textContent = lugar.nombre;
+        caja.querySelector('.visor-dir').textContent = lugar.direccion;
+        tira.innerHTML = fotos.map((f, k) => `<div class="visor-foto"><img alt="Foto ${k + 1} de ${escapeHtml(lugar.nombre)}" src="${escapeHtml(f.chica)}"></div>`).join('');
+        // Primero la foto chica, que ya está cargada; cuando llega la grande, la reemplaza
+        [...tira.querySelectorAll('img')].forEach((img, k) => {
+            const g = new Image();
+            g.onload = () => { img.src = g.src; };
+            g.src = fotos[k].grande;
+        });
+        caja.classList.remove('hidden');
+        actual = Math.min(i, fotos.length - 1);
+        ir(actual, 'instant');
+        pintar();
+        try { history.pushState({ visor: 1 }, ''); } catch (e) {}
+        caja.querySelector('.visor-cerrar').focus();
+    }
+    function ocultar() { caja.classList.add('hidden'); tira.innerHTML = ''; if (volverA && volverA.isConnected) volverA.focus(); }
+    function cerrar() {
+        ocultar();
+        if (history.state && history.state.visor) history.back();
+    }
+    document.addEventListener('click', e => {
+        const b = e.target.closest('[data-visor]');
+        if (!b) return;
+        const l = LugaresSalta.lista.find(x => x.nombre === b.dataset.lugar);
+        if (l) abrir(l, Number(b.dataset.visor));
+    });
+    return { abrir, cerrar };
+})();
 // Lo que se lee de un lugar: cómo es hoy + un poco de historia
 function htmlFicha(f, practico, historia, lang, rotulo) {
     return `${practico ? `<p class="resp-texto">${escapeHtml(practico)}</p>` : ''}
@@ -1898,7 +1984,7 @@ async function showIntentResponse(intent, userLat, userLng, targetLang, opts = {
         const tel = l.telefono ? l.telefono.split(';')[0].trim() : '';
         li.innerHTML = `
             <div class="lugar-num" style="background:${color}">${i + 1}</div>
-            ${fl && fl.foto && !ficha ? `<img class="lugar-mini" src="${escapeHtml(fl.foto)}" alt="" width="72" height="72" loading="lazy" onerror="this.remove()">` : ''}
+            ${fl && fl.foto && !ficha ? `<button type="button" class="lugar-mini" data-visor="0" data-lugar="${escapeHtml(fl.nombre)}" aria-label="Ver fotos de ${escapeHtml(fl.nombre)}"><img src="${escapeHtml(fl.foto)}" alt="" width="72" height="72" loading="lazy" onerror="this.parentNode.remove()"></button>` : ''}
             <div class="lugar-info">
                 <strong>${nombre}</strong>
                 ${l.tipo && l.tipo !== l.nombre ? `<span class="lugar-tipo">${escapeHtml(l.tipo)}</span>` : ''}
