@@ -78,37 +78,32 @@ const CONFIG = {
 const INTENTS = [
     // ==== TRANSPORTE Y TARJETAS ====
     { keywords: ['saeta','tarjeta saeta','cargar la tarjeta','cargar tarjeta','recargar','recarga','top up','sube'],
-      respuesta_es: 'Podés cargar la tarjeta SAETA en los Centros de Atención al Usuario de Pellegrini 824 o en el Paseo Salta (ex Hiper Libertad), local 2020, 1er piso. También hay cajeros de recarga en San Martín y Buenos Aires, y en la peatonal Florida entre San Martín y Urquiza, disponibles 24 hs.',
-      respuesta_en: 'You can top up the SAETA card at the Customer Service Centers at Pellegrini 824 or Paseo Salta (ex Hiper Libertad), unit 2020, 1st floor. There are also top-up machines at San Martín & Buenos Aires, and on Florida pedestrian street between San Martín and Urquiza, available 24/7.',
-      respuesta_pt: 'Você pode recarregar o cartão SAETA nos Centros de Atendimento ao Usuário na Pellegrini 824 ou no Paseo Salta (ex Hiper Libertad), loja 2020, 1º andar. Também há caixas de recarga em San Martín e Buenos Aires, e na rua de pedestres Florida entre San Martín e Urquiza, disponíveis 24h.',
+      respuesta_es: 'Podés cargar la tarjeta SAETA en los Centros de Atención al Usuario de Pellegrini 824, y también en muchos kioscos del centro.',
       categoria: { key: 'amenity', value: 'payment_centre' },
       lugares: [
-        { nombre: 'CAU SAETA', direccion: 'Pellegrini 824', lat: -24.7869, lng: -65.4085 },
-        { nombre: 'CAU SAETA - Paseo Salta', direccion: 'Av. Bicentenario (ex Hiper Libertad), local 2020', lat: -24.7900, lng: -65.3990 },
-        { nombre: 'Cajero SAETA 24hs', direccion: 'San Martín y Buenos Aires', lat: -24.7880, lng: -65.4090 },
-        { nombre: 'Cajero SAETA 24hs', direccion: 'Peatonal Florida entre San Martín y Urquiza', lat: -24.7875, lng: -65.4100 }
+        { nombre: 'CAU SAETA', direccion: 'Pellegrini 824', lat: -24.79985, lng: -65.41624 },
       ] },
 
     { keywords: ['taxi','taxis','remis','remises','parada de taxi','paradas de taxi','donde tomo un taxi','dónde tomo un taxi','pedir un taxi','llamar un taxi','uber','cabify','taxi stand','where can i get a taxi','call a taxi','cab'],
       respuesta_es: 'Los taxis se toman en la calle o en las paradas de taxi: hay muchas en el centro, alrededor de la Plaza 9 de Julio, y en la Terminal de Ómnibus. Usan taxímetro, con tarifa más cara de noche, los domingos y feriados. Los remises cobran precio fijo: preguntá cuánto sale antes de subir. En el Aeropuerto hay mostradores de taxis y remises con tarifa fija al centro (Taxitel 0387 423-2314, Remis Nuevo San Nicolás 0387 648-2000, Remis Golden 0387 495-3723). De noche conviene pedir un radio taxi o remís por teléfono. También funcionan aplicaciones de viaje.',
       categoria: { key: 'amenity', value: 'taxi' },
       lugares: [
-        { nombre: 'Taxis y remises - Terminal de Ómnibus', direccion: 'Av. Hipólito Yrigoyen, junto al Parque San Martín', lat: -24.79551, lng: -65.39850 },
-        { nombre: 'Taxis y remises - Aeropuerto', direccion: 'Aeropuerto Martín Miguel de Güemes', lat: -24.8560, lng: -65.4860 }
+        { nombre: 'Taxis y remises - Terminal de Ómnibus', direccion: 'Av. Hipólito Yrigoyen, junto al Parque San Martín', lat: -24.79551, lng: -65.39850, verificado: true },
+        { nombre: 'Taxis y remises - Aeropuerto', direccion: 'Aeropuerto Martín Miguel de Güemes', lat: -24.84444, lng: -65.47850, verificado: true }
       ] },
 
     { keywords: ['terminal','ómnibus','omnibus','bus station','micro'],
       respuesta_es: 'La Terminal de Ómnibus está sobre Av. Hipólito Yrigoyen, a una cuadra del Parque San Martín y a unas 8 cuadras de la Plaza 9 de Julio. Ahí salen micros a todo el país, a Jujuy, Cafayate, Cachi y otros pueblos. Desde el centro se llega caminando, en taxi o en colectivo.',
       categoria: { key: 'amenity', value: 'bus_station' },
       lugares: [
-        { nombre: 'Terminal de Ómnibus de Salta', direccion: 'Av. Hipólito Yrigoyen, junto al Parque San Martín', lat: -24.79551, lng: -65.39850 }
+        { nombre: 'Terminal de Ómnibus de Salta', direccion: 'Av. Hipólito Yrigoyen, junto al Parque San Martín', lat: -24.79551, lng: -65.39850, verificado: true }
       ] },
 
     { keywords: ['aeropuerto','airport','vuelo','avión','vuelos'],
       respuesta_es: 'El Aeropuerto Internacional Martín Miguel de Güemes está a 8 km del centro, sobre Ruta 51. Para ir al centro hay mostradores de taxis y remises con tarifa fija dentro del aeropuerto (unos 20 a 30 minutos). La opción más barata es el colectivo SAETA línea 8A, que pasa por el aeropuerto, la Terminal de Ómnibus y el centro; se paga con tarjeta SAETA (la SUBE no sirve) y tarda bastante más.',
       categoria: { key: 'aeroway', value: 'aerodrome' },
       lugares: [
-        { nombre: 'Aeropuerto Martín Miguel de Güemes', direccion: 'Ruta 51, Km 5', lat: -24.8560, lng: -65.4860 }
+        { nombre: 'Aeropuerto Martín Miguel de Güemes', direccion: 'Ruta 51, Km 5', lat: -24.84444, lng: -65.47850, verificado: true }
       ] },
 
     { keywords: ['tren','tren a las nubes','nubes','train'],
@@ -144,11 +139,11 @@ const INTENTS = [
       respuesta_pt: 'Hotéis recomendados: Hotel Alejandro I na Balcarce 252, Sheraton Salta na Av. Ejército del Norte 330, Hotel Salta na Buenos Aires 1, Hotel Solar de la Plaza na Leguizamón 669, Hotel Colonial na Zuviría 6.',
       categoria: { key: 'tourism', value: 'hotel' },
       lugares: [
-        { nombre: 'Hotel Alejandro I', direccion: 'Balcarce 252', lat: -24.7898, lng: -65.4082 },
-        { nombre: 'Sheraton Salta Hotel', direccion: 'Av. Ejército del Norte 330', lat: -24.7820, lng: -65.4170 },
-        { nombre: 'Hotel Salta', direccion: 'Buenos Aires 1', lat: -24.7889, lng: -65.4092 },
-        { nombre: 'Hotel Solar de la Plaza', direccion: 'Leguizamón 669', lat: -24.7870, lng: -65.4120 },
-        { nombre: 'Hotel Colonial Salta', direccion: 'Facundo de Zuviría 6', lat: -24.7883, lng: -65.4098 }
+        { nombre: 'Hotel Alejandro I', direccion: 'Balcarce 252', lat: -24.78684, lng: -65.41199, verificado: true },
+        { nombre: 'Sheraton Salta Hotel', direccion: 'Av. Ejército del Norte 330', lat: -24.78544, lng: -65.39839, verificado: true },
+        { nombre: 'Hotel Salta', direccion: 'Buenos Aires 1', lat: -24.79002, lng: -65.40961, verificado: true },
+        { nombre: 'Hotel Solar de la Plaza', direccion: 'Leguizamón 669', lat: -24.78379, lng: -65.41139, verificado: true },
+        { nombre: 'Hotel Colonial Salta', direccion: 'Facundo de Zuviría 6', lat: -24.78975, lng: -65.40958, verificado: true }
       ] },
 
     // ==== ATRACCIONES TURÍSTICAS ====
@@ -160,77 +155,82 @@ const INTENTS = [
       ] },
 
     { keywords: ['catedral','iglesia','templo','church','parroquia'],
-      respuesta_es: 'La Catedral de Salta está en España 596, frente a la Plaza 9 de Julio. Otras iglesias: San Francisco en Caseros 130, La Viña en Alberdi 283, y el Convento San Bernardo en Caseros 1.',
+      respuesta_es: 'La Catedral de Salta está en España 558, frente a la Plaza 9 de Julio. Otras iglesias: San Francisco en Córdoba 33, La Viña en Alberdi 485, y el Convento San Bernardo en Caseros 85.',
       categoria: { key: 'amenity', value: 'place_of_worship' },
       lugares: [
-        { nombre: 'Catedral de Salta', direccion: 'España 596', lat: -24.7885, lng: -65.4105 },
-        { nombre: 'Iglesia San Francisco', direccion: 'Caseros 130', lat: -24.7895, lng: -65.4095 },
-        { nombre: 'Iglesia La Viña', direccion: 'Alberdi 283', lat: -24.7905, lng: -65.4085 },
-        { nombre: 'Convento San Bernardo', direccion: 'Caseros 1', lat: -24.7920, lng: -65.4070 }
+        { nombre: 'Catedral de Salta', direccion: 'España 558', lat: -24.78844, lng: -65.41047, verificado: true },
+        { nombre: 'Iglesia San Francisco', direccion: 'Córdoba 33, esquina Caseros', lat: -24.79029, lng: -65.40818, verificado: true },
+        { nombre: 'Iglesia La Viña', direccion: 'Alberdi 485', lat: -24.79590, lng: -65.41117, verificado: true },
+        { nombre: 'Convento San Bernardo', direccion: 'Caseros 85', lat: -24.79033, lng: -65.40384, verificado: true }
       ] },
 
     { keywords: ['plaza','plaza 9 de julio','centro','main square'],
-      respuesta_es: 'La Plaza 9 de Julio es el corazón de Salta. Rodeada por la Catedral, el Cabildo, el Museo Histórico del Norte y el Café del Tiempo. Hay ferias artesanales los fines de semana.',
+      respuesta_es: 'La Plaza 9 de Julio es el corazón de Salta. La rodean la Catedral, el Cabildo, el MAAM y el Centro Cultural América. Hay ferias artesanales los fines de semana.',
       categoria: { key: 'tourism', value: 'attraction' },
       lugares: [
-        { nombre: 'Plaza 9 de Julio', direccion: 'Centro histórico de Salta', lat: -24.7887, lng: -65.4103 }
+        { nombre: 'Plaza 9 de Julio', direccion: 'Centro histórico de Salta', lat: -24.78921, lng: -65.41028, verificado: true }
       ] },
 
     { keywords: ['cabildo','historico','histórico','monumento'],
       respuesta_es: 'El Cabildo de Salta está en Caseros 549, frente a la Plaza 9 de Julio. Ahí funciona el Museo Histórico del Norte. Entrada libre los miércoles.',
       categoria: { key: 'historic', value: 'monument' },
       lugares: [
-        { nombre: 'Cabildo de Salta', direccion: 'Caseros 549', lat: -24.7883, lng: -65.4100 }
+        { nombre: 'Cabildo de Salta', direccion: 'Caseros 549', lat: -24.78990, lng: -65.41057, verificado: true }
       ] },
 
     { keywords: ['casino','juego','tragamonedas'],
-      respuesta_es: 'El Casino Salta está en Balcarce 220. Abre todos los días desde las 10 hs hasta la madrugada.',
+      respuesta_es: 'Hay un casino en Alto Noa Shopping, en Av. del Bicentenario 702. Confirmá el horario antes de ir.',
       categoria: { key: 'amenity', value: 'casino' },
       lugares: [
-        { nombre: 'Casino Salta', direccion: 'Balcarce 220', lat: -24.7895, lng: -65.4083 }
+        { nombre: 'Casino en Alto Noa', direccion: 'Av. del Bicentenario 702', lat: -24.78152, lng: -65.40312, verificado: true }
       ] },
 
     { keywords: ['cine','película','movie'],
-      respuesta_es: 'Cines en Salta: Hoyts en Alto Noa Shopping (Av. Paraguay 2600) y en Paseo Salta (Av. Bicentenario). Cartelera en hoyts.com.ar.',
+      respuesta_es: 'Hay cine en Alto Noa Shopping, en Av. del Bicentenario 702. La cartelera y los horarios están en hoyts.com.ar.',
       categoria: { key: 'amenity', value: 'cinema' },
       lugares: [
-        { nombre: 'Hoyts Alto Noa Shopping', direccion: 'Av. Paraguay 2600', lat: -24.7810, lng: -65.4020 },
-        { nombre: 'Hoyts Paseo Salta', direccion: 'Av. Bicentenario', lat: -24.7905, lng: -65.3985 }
+        { nombre: 'Hoyts Alto Noa Shopping', direccion: 'Av. del Bicentenario 702', lat: -24.78125, lng: -65.40235, verificado: true },
       ] },
 
     { keywords: ['teatro','obra','espectáculo'],
-      respuesta_es: 'El Teatro Provincial Juan Carlos Saravia está en Zuviría 70. También hay obras en el Teatro del Huerto (Estados Unidos 155) y el Teatro Municipal.',
+      respuesta_es: 'El Teatro Provincial Juan Carlos Saravia está en Zuviría 70, frente a la Plaza 9 de Julio. Consultá la cartelera antes de ir.',
       categoria: { key: 'amenity', value: 'theatre' },
       lugares: [
-        { nombre: 'Teatro Provincial', direccion: 'Zuviría 70', lat: -24.7885, lng: -65.4110 },
-        { nombre: 'Teatro del Huerto', direccion: 'Estados Unidos 155', lat: -24.7895, lng: -65.4065 }
+        { nombre: 'Teatro Provincial', direccion: 'Zuviría 70', lat: -24.78905, lng: -65.40930, verificado: true },
       ] },
 
     { keywords: ['estadio','fútbol','partido','cancha'],
-      respuesta_es: 'El Estadio Padre Ernesto Martearena está en Av. Ibazeta 1300. Ahí juega Central Norte. El Estadio Gigante del Norte está en Lerma 670 (juega Gimnasia y Tiro).',
-      categoria: { key: 'leisure', value: 'stadium' } },
+      respuesta_es: 'El Estadio Padre Ernesto Martearena está en la zona sur de la ciudad. El Estadio Gigante del Norte, de Gimnasia y Tiro, está al norte del centro.',
+      categoria: { key: 'leisure', value: 'stadium' },
+      lugares: [
+        { nombre: 'Estadio Padre Ernesto Martearena', direccion: 'Zona sur', lat: -24.82089, lng: -65.41919, verificado: true },
+        { nombre: 'Estadio Gigante del Norte', direccion: 'Al norte del centro', lat: -24.78336, lng: -65.40419, verificado: true }
+      ] },
 
     { keywords: ['cementerio','cemetery'],
-      respuesta_es: 'El Cementerio de la Santa Cruz está en Av. San Martín 1550. Es conocido por sus mausoleos históricos y visitado turísticamente.',
-      categoria: { key: 'amenity', value: 'grave_yard' } },
+      respuesta_es: 'El Cementerio de la Santa Cruz está al sudeste del centro, detrás de la zona de la Terminal. Es conocido por sus mausoleos históricos.',
+      categoria: { key: 'amenity', value: 'grave_yard' },
+      lugares: [
+        { nombre: 'Cementerio de la Santa Cruz', direccion: 'Al sudeste del centro', lat: -24.79791, lng: -65.39349, verificado: true }
+      ] },
 
     // ==== COMPRAS ====
     { keywords: ['mercado','mercado san miguel','market'],
-      respuesta_es: 'El Mercado San Miguel está en San Martín 611. Abre de lunes a sábado, con productos regionales, empanadas y comidas caseras.',
+      respuesta_es: 'El Mercado San Miguel está en el centro, entre San Martín, Urquiza, Florida e Ituzaingó. Tuvo un incendio en noviembre de 2024: confirmá qué sectores están abiertos.',
       categoria: { key: 'amenity', value: 'marketplace' },
       lugares: [
-        { nombre: 'Mercado San Miguel', direccion: 'San Martín 611', lat: -24.7905, lng: -65.4065 }
+        { nombre: 'Mercado San Miguel', direccion: 'Entre San Martín, Urquiza, Florida e Ituzaingó', lat: -24.79258, lng: -65.41362, verificado: true }
       ] },
 
     { keywords: ['artesania','artesanía','souvenir','recuerdo','craft','feria'],
       respuesta_es: 'El Mercado Artesanal está en Av. San Martín 2555. También hay ferias artesanales en la Plaza 9 de Julio los fines de semana y en el Paseo Balcarce.',
       categoria: { key: 'shop', value: 'craft' },
       lugares: [
-        { nombre: 'Mercado Artesanal de Salta', direccion: 'Av. San Martín 2555', lat: -24.7800, lng: -65.4180 }
+        { nombre: 'Mercado Artesanal de Salta', direccion: 'Av. San Martín 2555', lat: -24.79253, lng: -65.43859, verificado: true }
       ] },
 
     { keywords: ['ropa','shopping','tienda','clothes','indumentaria'],
-      respuesta_es: 'Shoppings: Alto Noa (Av. Paraguay 2600) y Paseo Salta (Av. Bicentenario). Tiendas en la peatonal Florida y calle Caseros.',
+      respuesta_es: 'Shoppings: Alto Noa (Av. del Bicentenario 702) y Portal Salta (barrio El Pilar). Tiendas en la peatonal Florida y calle Caseros.',
       categoria: { key: 'shop', value: 'clothes' } },
 
     { keywords: ['zapato','zapatilla','calzado','shoes'],
@@ -247,56 +247,55 @@ const INTENTS = [
       categoria: { key: 'amenity', value: 'restaurant' } },
 
     { keywords: ['café','cafeteria','cafetería','desayuno','cafe'],
-      respuesta_es: 'Cafés del centro: Café del Tiempo (Balcarce 901), Café Martínez (Caseros 111), Cafetería Boston (Caseros 468). Abren desde las 7 hs.',
+      respuesta_es: 'Cafés del centro: Café del Tiempo (Balcarce 901), Café Martínez (Balcarce 583), Cafetería Boston (Caseros 468). Abren desde las 7 hs.',
       categoria: { key: 'amenity', value: 'cafe' },
       lugares: [
-        { nombre: 'Café del Tiempo', direccion: 'Balcarce 901', lat: -24.7933, lng: -65.4057 },
-        { nombre: 'Café Martínez', direccion: 'Caseros 111', lat: -24.7895, lng: -65.4093 },
-        { nombre: 'Cafetería Boston', direccion: 'Caseros 468', lat: -24.7886, lng: -65.4100 }
+        { nombre: 'Café del Tiempo', direccion: 'Balcarce 901', lat: -24.77843, lng: -65.41149, verificado: true },
+        { nombre: 'Café Martínez', direccion: 'Balcarce 583', lat: -24.78269, lng: -65.41183, verificado: true },
+        { nombre: 'Cafetería Boston', direccion: 'Caseros 468', lat: -24.78987, lng: -65.40910 }
       ] },
 
     { keywords: ['bar','pub','peña','peñas','folclore','folklore','musica en vivo','música en vivo','cerveza','trago','noche','salir de noche','live music','nightlife'],
       respuesta_es: 'La calle Balcarce es la zona de bares y peñas: La Vieja Estación (Balcarce 875), El Solar del Convento (Caseros 444), La Casona del Molino (Luis Burela 1). Todas con música en vivo.',
       categoria: { key: 'amenity', value: 'bar' },
       lugares: [
-        { nombre: 'La Vieja Estación', direccion: 'Balcarce 875', lat: -24.7932, lng: -65.4058 },
-        { nombre: 'El Solar del Convento', direccion: 'Caseros 444', lat: -24.7885, lng: -65.4101 },
-        { nombre: 'La Casona del Molino', direccion: 'Cnel. Luis Burela 1', lat: -24.7920, lng: -65.4070 }
+        { nombre: 'La Vieja Estación', direccion: 'Balcarce 875', lat: -24.77894, lng: -65.41150, verificado: true },
+        { nombre: 'El Solar del Convento', direccion: 'Caseros 444', lat: -24.78997, lng: -65.40859, verificado: true },
+        { nombre: 'La Casona del Molino', direccion: 'Cnel. Luis Burela 1', lat: -24.78792, lng: -65.43700, verificado: true }
       ] },
 
     { keywords: ['panaderia','panadería','confiteria','confitería','facturas','pan'],
-      respuesta_es: 'Panaderías en el centro: La Salteña (Caseros 641), Confitería El Molino (Caseros y Mitre), Panadería La Estrella (Alvarado 550).',
+      respuesta_es: 'Panaderías en el centro: La Salteña (Caseros 641), Panadería La Estrella (Vicente López 1299).',
       categoria: { key: 'shop', value: 'bakery' },
       lugares: [
-        { nombre: 'Panadería La Salteña', direccion: 'Caseros 641', lat: -24.7880, lng: -65.4103 },
-        { nombre: 'Confitería El Molino', direccion: 'Caseros y Mitre', lat: -24.7878, lng: -65.4106 },
-        { nombre: 'Panadería La Estrella', direccion: 'Alvarado 550', lat: -24.7888, lng: -65.4098 }
+        { nombre: 'Panadería La Salteña', direccion: 'Caseros 641', lat: -24.78979, lng: -65.41159 },
+        { nombre: 'Panadería La Estrella', direccion: 'Vicente López 1299', lat: -24.77422, lng: -65.40409, verificado: true }
       ] },
 
     { keywords: ['pizza','pizzería'],
       respuesta_es: 'Pizzerías en el centro: Kentucky (Zuviría 460), Pizzería Güemes (España 720), Pizzería Roma (Alvarado 601).',
       categoria: { key: 'amenity', value: 'fast_food' },
       lugares: [
-        { nombre: 'Pizzería Kentucky', direccion: 'Zuviría 460', lat: -24.7893, lng: -65.4105 },
-        { nombre: 'Pizzería Güemes', direccion: 'España 720', lat: -24.7874, lng: -65.4119 },
-        { nombre: 'Pizzería Roma', direccion: 'Alvarado 601', lat: -24.7889, lng: -65.4097 }
+        { nombre: 'Pizzería Kentucky', direccion: 'Zuviría 460', lat: -24.78434, lng: -65.40904 },
+        { nombre: 'Pizzería Güemes', direccion: 'España 720', lat: -24.78839, lng: -65.41258 },
+        { nombre: 'Pizzería Roma', direccion: 'Alvarado 601', lat: -24.79123, lng: -65.40987 }
       ] },
 
     // ==== SALUD Y EMERGENCIAS ====
     { keywords: ['policia','policía','comisaria','911','emergencia policial'],
-      respuesta_es: 'Comisaría 1ª en Belgrano 401. Policía Federal en España 725. Para emergencias, llamá al 911. La Policía Turística está en Mitre 23 (tel. 0387 431-3799).',
+      respuesta_es: 'Comisaría 1ª en General Güemes 295. Policía Federal en España 725. Para emergencias, llamá al 911. La Policía Turística está en Mitre 23. Su teléfono es 0387 437-3199.',
       categoria: { key: 'amenity', value: 'police' },
       lugares: [
-        { nombre: 'Comisaría 1ª', direccion: 'Belgrano 401', lat: -24.7895, lng: -65.4088 },
-        { nombre: 'Policía Federal', direccion: 'España 725', lat: -24.7874, lng: -65.4119 },
-        { nombre: 'Policía Turística', direccion: 'Mitre 23', lat: -24.7880, lng: -65.4108 }
+        { nombre: 'Comisaría 1ª', direccion: 'General Güemes 295', lat: -24.78668, lng: -65.40843, verificado: true },
+        { nombre: 'Policía Federal', direccion: 'España 725', lat: -24.78847, lng: -65.41265 },
+        { nombre: 'Policía Turística', direccion: 'Mitre 23', lat: -24.78948, lng: -65.41100, verificado: true }
       ] },
 
     { keywords: ['bombero','bomberos','incendio'],
-      respuesta_es: 'Cuartel de Bomberos Voluntarios en Av. San Martín 1852. Emergencias al 100.',
+      respuesta_es: 'Si hay fuego o peligro, llamá ya al 100 o al 911. El Departamento Bomberos de la Policía de Salta está en Deán Funes 295.',
       categoria: { key: 'amenity', value: 'fire_station' },
       lugares: [
-        { nombre: 'Bomberos Voluntarios Salta', direccion: 'Av. San Martín 1852', lat: -24.7830, lng: -65.4160 }
+        { nombre: 'Departamento Bomberos, Policía de Salta', direccion: 'Deán Funes 295', lat: -24.78686, lng: -65.40812, verificado: true }
       ] },
 
     { keywords: ['farmacia de turno','turno','24 horas'],
@@ -305,10 +304,10 @@ const INTENTS = [
 
     // ==== SERVICIOS ====
     { keywords: ['correo','post office','encomienda','paquete'],
-      respuesta_es: 'El Correo Argentino está en Belgrano 501. Abre de lunes a viernes de 8 a 18 y sábados de 8 a 13.',
+      respuesta_es: 'El Correo Argentino está en Deán Funes, casi Belgrano. Abre de lunes a viernes de 8 a 18 y sábados de 8 a 13.',
       categoria: { key: 'amenity', value: 'post_office' },
       lugares: [
-        { nombre: 'Correo Argentino', direccion: 'Belgrano 501', lat: -24.7890, lng: -65.4075 }
+        { nombre: 'Correo Argentino', direccion: 'Deán Funes, casi Belgrano', lat: -24.78809, lng: -65.40801, verificado: true }
       ] },
 
     { keywords: ['wifi','internet','locutorio','chip','celular','sim'],
@@ -316,12 +315,12 @@ const INTENTS = [
       categoria: { key: 'amenity', value: 'internet_cafe' } },
 
     { keywords: ['informacion','información','turistica','turística','tourist info','oficina de turismo'],
-      respuesta_es: 'Centro de Atención al Visitante: Caseros 711 (0800 777 0300, WhatsApp 387 463-4653). Ministerio de Turismo de la provincia: Buenos Aires 93 (0387 431-0950). También hay una oficina en el Aeropuerto. La Policía Turística está en Mitre 23 (0387 431-3799).',
+      respuesta_es: 'Centro de Atención al Visitante: Caseros 711 (0800 777 0300, WhatsApp 387 463-4653). Ministerio de Turismo de la provincia: Buenos Aires 93 (0387 431-0950). También hay una oficina en el Aeropuerto. La Policía Turística está en Mitre 23 (0387 437-3199).',
       categoria: { key: 'tourism', value: 'information' },
       lugares: [
-        { nombre: 'Centro de Atención al Visitante', direccion: 'Caseros 711', lat: -24.7886, lng: -65.4076 },
-        { nombre: 'Ministerio de Turismo', direccion: 'Buenos Aires 93', lat: -24.7895, lng: -65.4108 },
-        { nombre: 'Información Turística Aeropuerto', direccion: 'Aeropuerto Martín M. de Güemes', lat: -24.8560, lng: -65.4860 }
+        { nombre: 'Centro de Atención al Visitante', direccion: 'Caseros 711', lat: -24.78973, lng: -65.41272, verificado: true },
+        { nombre: 'Ministerio de Turismo', direccion: 'Buenos Aires 93', lat: -24.79106, lng: -65.40972 },
+        { nombre: 'Información Turística Aeropuerto', direccion: 'Aeropuerto Martín M. de Güemes', lat: -24.84444, lng: -65.47850, verificado: true }
       ] },
 
     { keywords: ['lavanderia','lavandería','laundry','lavar ropa'],
@@ -334,74 +333,63 @@ const INTENTS = [
 
     // ==== BANCOS ====
     { keywords: ['banco','bank','bancos','sucursal'],
-      respuesta_es: 'Tenés bancos en el centro: Banco Nación en Florida 575 y Bartolomé Mitre 151, BBVA Francés en España 642, Galicia en Balcarce 101, Macro en Bartolomé Mitre 997 y Alvarado 746, ICBC en España 771, Credicoop en España 435, Columbia en Av. Belgrano 550, Hipotecario en España 701, Industrial en 20 de Febrero 63, Itaú en Bartolomé Mitre 270, Patagonia en Av. Belgrano 737. Todos abren de lunes a viernes de 8:30 a 13:30.',
-      respuesta_en: 'Banks downtown: Banco Nación at Florida 575 and Bartolomé Mitre 151, BBVA Francés at España 642, Galicia at Balcarce 101, Macro at Bartolomé Mitre 997 and Alvarado 746, ICBC at España 771, Credicoop at España 435, Columbia at Av. Belgrano 550, Hipotecario at España 701, Industrial at 20 de Febrero 63, Itaú at Bartolomé Mitre 270, Patagonia at Av. Belgrano 737.',
-      respuesta_pt: 'Bancos no centro: Banco Nación na Florida 575 e Bartolomé Mitre 151, BBVA Francés na España 642, Galicia na Balcarce 101, Macro na Bartolomé Mitre 997 e Alvarado 746, ICBC na España 771, Credicoop na España 435, Columbia na Av. Belgrano 550, Hipotecario na España 701, Industrial na 20 de Febrero 63, Itaú na Bartolomé Mitre 270, Patagonia na Av. Belgrano 737.',
+      respuesta_es: 'Tenés bancos en el centro: Banco Nación en Bartolomé Mitre 151, BBVA Francés en España 642, Galicia en Balcarce 101, Macro en Bartolomé Mitre 997 y Alvarado 746, ICBC en España 771, Credicoop en España 435, Columbia en Av. Belgrano 550, Hipotecario en España 701, Industrial en 20 de Febrero 63, Itaú en Bartolomé Mitre 270, Patagonia en Av. Belgrano 737. Todos abren de lunes a viernes de 8:30 a 13:30.',
       categoria: { key: 'amenity', value: 'bank' },
       lugares: [
-        { nombre: 'Banco de la Nación', direccion: 'Florida 575', lat: -24.7877, lng: -65.4105 },
-        { nombre: 'Banco de la Nación', direccion: 'Bartolomé Mitre 151', lat: -24.7885, lng: -65.4085 },
-        { nombre: 'BBVA Francés', direccion: 'España 642', lat: -24.7881, lng: -65.4113 },
-        { nombre: 'Banco Galicia', direccion: 'Balcarce 101', lat: -24.7893, lng: -65.4088 },
-        { nombre: 'Banco Macro', direccion: 'Bartolomé Mitre 997', lat: -24.7862, lng: -65.4128 },
-        { nombre: 'Banco Macro', direccion: 'Alvarado 746', lat: -24.7890, lng: -65.4095 },
-        { nombre: 'ICBC', direccion: 'España 771', lat: -24.7876, lng: -65.4119 },
-        { nombre: 'Banco Credicoop', direccion: 'España 435', lat: -24.7888, lng: -65.4101 },
-        { nombre: 'Banco Columbia', direccion: 'Av. Belgrano 550', lat: -24.7900, lng: -65.4075 },
-        { nombre: 'Banco Hipotecario', direccion: 'España 701', lat: -24.7878, lng: -65.4116 },
-        { nombre: 'Banco Industrial', direccion: '20 de Febrero 63', lat: -24.7892, lng: -65.4092 },
-        { nombre: 'Banco Itaú', direccion: 'Bartolomé Mitre 270', lat: -24.7878, lng: -65.4098 },
-        { nombre: 'Banco Patagonia', direccion: 'Av. Belgrano 737', lat: -24.7910, lng: -65.4065 }
+        { nombre: 'Banco de la Nación', direccion: 'Bartolomé Mitre 151', lat: -24.78796, lng: -65.41107, verificado: true },
+        { nombre: 'BBVA Francés', direccion: 'España 642', lat: -24.78847, lng: -65.41149 },
+        { nombre: 'Banco Galicia', direccion: 'Balcarce 101', lat: -24.78837, lng: -65.41229 },
+        { nombre: 'Banco Macro', direccion: 'Bartolomé Mitre 997', lat: -24.77747, lng: -65.41008, verificado: true },
+        { nombre: 'Banco Macro', direccion: 'Alvarado 746', lat: -24.79097, lng: -65.41181 },
+        { nombre: 'ICBC', direccion: 'España 771', lat: -24.78843, lng: -65.41320 },
+        { nombre: 'Banco Credicoop', direccion: 'España 435', lat: -24.78876, lng: -65.40870 },
+        { nombre: 'Banco Columbia', direccion: 'Av. Belgrano 550', lat: -24.78755, lng: -65.41017, verificado: true },
+        { nombre: 'Banco Hipotecario', direccion: 'España 701', lat: -24.78864, lng: -65.41245, verificado: true },
+        { nombre: 'Banco Industrial', direccion: '20 de Febrero 63', lat: -24.78883, lng: -65.41370 },
+        { nombre: 'Banco Itaú', direccion: 'Bartolomé Mitre 270', lat: -24.78700, lng: -65.41064, verificado: true },
+        { nombre: 'Banco Patagonia', direccion: 'Av. Belgrano 737', lat: -24.78741, lng: -65.41267 }
       ] },
 
     // ==== CAJEROS ====
     { keywords: ['cajero','atm','efectivo','plata','dinero','cash','money'],
-      respuesta_es: 'Tenés cajeros automáticos en el centro: Banco Macro en Alvarado 746, Bartolomé Mitre 997, y un lobby 24 hs en Av. Independencia 910 (Centro Cultural Dino Saluzzi). También en el ingreso del Concejo Deliberante, Av. República del Líbano 990. Y cajeros en todos los bancos del centro.',
-      respuesta_en: 'ATMs downtown: Banco Macro at Alvarado 746, Bartolomé Mitre 997, and a 24-hour lobby at Av. Independencia 910 (Dino Saluzzi Cultural Center). Also at the entrance of the City Council, Av. República del Líbano 990.',
-      respuesta_pt: 'Caixas eletrônicos no centro: Banco Macro na Alvarado 746, Bartolomé Mitre 997, e um lobby 24h na Av. Independencia 910. Também na entrada do Conselho Deliberativo, Av. República del Líbano 990.',
+      respuesta_es: 'Tenés cajeros automáticos en el centro: Banco Macro en Alvarado 746, Bartolomé Mitre 997, y un lobby 24 hs en Av. Independencia 910 (Centro Cultural Dino Saluzzi). También hay cajeros en todos los bancos del centro.',
       categoria: { key: 'amenity', value: 'atm' },
       lugares: [
-        { nombre: 'Cajero Banco Macro', direccion: 'Alvarado 746', lat: -24.7890, lng: -65.4095 },
-        { nombre: 'Cajero Banco Macro', direccion: 'Bartolomé Mitre 997', lat: -24.7862, lng: -65.4128 },
-        { nombre: 'Cajero Macro 24hs', direccion: 'Av. Independencia 910 (CC Dino Saluzzi)', lat: -24.7848, lng: -65.4135 },
-        { nombre: 'Cajero Macro', direccion: 'Av. República del Líbano 990 (Concejo)', lat: -24.7840, lng: -65.4148 },
-        { nombre: 'Cajero Banco Nación', direccion: 'Florida 575', lat: -24.7877, lng: -65.4105 },
-        { nombre: 'Cajero BBVA Francés', direccion: 'España 642', lat: -24.7881, lng: -65.4113 },
-        { nombre: 'Cajero Banco Galicia', direccion: 'Balcarce 101', lat: -24.7893, lng: -65.4088 },
-        { nombre: 'Cajero Banco Patagonia', direccion: 'Av. Belgrano 737', lat: -24.7910, lng: -65.4065 }
+        { nombre: 'Cajero Banco Macro', direccion: 'Alvarado 746', lat: -24.79097, lng: -65.41181 },
+        { nombre: 'Cajero Banco Macro', direccion: 'Bartolomé Mitre 997', lat: -24.77747, lng: -65.41008, verificado: true },
+        { nombre: 'Cajero Macro 24hs', direccion: 'Av. Independencia 910 (CC Dino Saluzzi)', lat: -24.80825, lng: -65.40401 },
+        { nombre: 'Cajero Banco Nación', direccion: 'Bartolomé Mitre 151', lat: -24.78796, lng: -65.41107, verificado: true },
+        { nombre: 'Cajero BBVA Francés', direccion: 'España 642', lat: -24.78847, lng: -65.41149 },
+        { nombre: 'Cajero Banco Galicia', direccion: 'Balcarce 101', lat: -24.78837, lng: -65.41229 },
+        { nombre: 'Cajero Banco Patagonia', direccion: 'Av. Belgrano 737', lat: -24.78741, lng: -65.41267 }
       ] },
 
     // ==== RESTAURANTES ====
     { keywords: ['restaurante','comer','comida','almorzar','cenar','restaurant','food','eat'],
-      respuesta_es: 'Opciones variadas: Doña Salta (empanadas) en Córdoba 46, La Cabrera (parrilla) en Belgrano 354, La Casona del Molino (peña) en Cnel. Luis Burela 1, Trattoria Mamma Mia (pastas) en Pje. Zorrilla 1, El Bodeguero en 20 de Febrero 877, Roque García (almacén de vinos) en Entre Ríos 1990. En Balcarce: La Vieja Estación 875, El Méson 252, Mawi Peña 908, Restaurante Mónaco 401.',
-      respuesta_en: 'Varied options: Doña Salta (empanadas) at Córdoba 46, La Cabrera (grill) at Belgrano 354, La Casona del Molino at Cnel. Luis Burela 1, Trattoria Mamma Mia at Pje. Zorrilla 1, El Bodeguero at 20 de Febrero 877, Roque García at Entre Ríos 1990. On Balcarce: La Vieja Estación 875, El Méson 252, Mawi Peña 908, Restaurante Mónaco 401.',
-      respuesta_pt: 'Opções variadas: Doña Salta na Córdoba 46, La Cabrera na Belgrano 354, La Casona del Molino na Cnel. Luis Burela 1, Trattoria Mamma Mia na Pje. Zorrilla 1, El Bodeguero na 20 de Febrero 877, Roque García na Entre Ríos 1990. Na Balcarce: La Vieja Estación 875, El Méson 252, Mawi Peña 908, Restaurante Mónaco 401.',
+      respuesta_es: 'Opciones variadas: Doña Salta (empanadas) en Córdoba 46, La Cabrera (parrilla) en Belgrano 354, La Casona del Molino (peña) en Cnel. Luis Burela 1, El Bodeguero en 20 de Febrero 877, Roque García (almacén de vinos) en Av. Perón 1998. En Balcarce: La Vieja Estación 875, El Méson 252, Mawi Peña 908, Restaurante Mónaco 401.',
       categoria: { key: 'amenity', value: 'restaurant' },
       lugares: [
-        { nombre: 'Doña Salta', direccion: 'Córdoba 46', lat: -24.7898, lng: -65.4108 },
-        { nombre: 'La Cabrera', direccion: 'Belgrano 354', lat: -24.7900, lng: -65.4078 },
-        { nombre: 'La Casona del Molino', direccion: 'Cnel. Luis Burela 1', lat: -24.7920, lng: -65.4070 },
-        { nombre: 'Trattoria Mamma Mia', direccion: 'Pje. Zorrilla 1', lat: -24.7880, lng: -65.4110 },
-        { nombre: 'El Bodeguero', direccion: '20 de Febrero 877', lat: -24.7912, lng: -65.4088 },
-        { nombre: 'Roque García', direccion: 'Entre Ríos 1990', lat: -24.7860, lng: -65.4080 },
-        { nombre: 'La Vieja Estación', direccion: 'Balcarce 875', lat: -24.7932, lng: -65.4058 },
-        { nombre: 'El Méson', direccion: 'Balcarce 252', lat: -24.7898, lng: -65.4082 },
-        { nombre: 'Mawi Peña', direccion: 'Balcarce 908', lat: -24.7935, lng: -65.4055 },
-        { nombre: 'Restaurante Mónaco', direccion: 'Balcarce 401', lat: -24.7905, lng: -65.4078 }
+        { nombre: 'Doña Salta', direccion: 'Córdoba 46', lat: -24.79058, lng: -65.40847, verificado: true },
+        { nombre: 'La Cabrera', direccion: 'Belgrano 354', lat: -24.78751, lng: -65.40744 },
+        { nombre: 'La Casona del Molino', direccion: 'Cnel. Luis Burela 1', lat: -24.78792, lng: -65.43700, verificado: true },
+        { nombre: 'El Bodeguero', direccion: '20 de Febrero 877', lat: -24.77880, lng: -65.41275 },
+        { nombre: 'Roque García', direccion: 'Av. Juan Domingo Perón 1998', lat: -24.77933, lng: -65.42929, verificado: true },
+        { nombre: 'La Vieja Estación', direccion: 'Balcarce 875', lat: -24.77894, lng: -65.41150, verificado: true },
+        { nombre: 'El Méson', direccion: 'Balcarce 252', lat: -24.78680, lng: -65.41207 },
+        { nombre: 'Mawi Peña', direccion: 'Balcarce 908', lat: -24.77839, lng: -65.41122 },
+        { nombre: 'Restaurante Mónaco', direccion: 'Balcarce 401', lat: -24.78478, lng: -65.41198 }
       ] },
 
     // ==== SUPERMERCADOS ====
     { keywords: ['supermercado','super','supermarket','grocery','vea','carrefour','día','coto'],
-      respuesta_es: 'Supermercados: Super Extra en Moldes 57 (abre todos los días de 9 a 22), Vea en Florida 28 y Bartolomé Mitre 459, Damesco en Av. Paraguay 1250, Norte en Av. San Martín 2075.',
-      respuesta_en: 'Supermarkets: Super Extra at Moldes 57 (open every day 9 AM–10 PM), Vea at Florida 28 and Bartolomé Mitre 459, Damesco at Av. Paraguay 1250, Norte at Av. San Martín 2075.',
-      respuesta_pt: 'Supermercados: Super Extra na Moldes 57 (aberto todos os dias das 9h às 22h), Vea na Florida 28 e Bartolomé Mitre 459, Damesco na Av. Paraguay 1250, Norte na Av. San Martín 2075.',
+      respuesta_es: 'Supermercados: Super Extra en Moldes 57 (abre todos los días de 9 a 22), Vea en Florida 28 y Bartolomé Mitre 459, Damesco en zona norte, Norte en Av. San Martín 2075.',
       categoria: { key: 'shop', value: 'supermarket' },
       lugares: [
-        { nombre: 'Super Extra', direccion: 'Moldes 57', lat: -24.7890, lng: -65.4068 },
-        { nombre: 'Supermercado Vea', direccion: 'Florida 28', lat: -24.7885, lng: -65.4103 },
-        { nombre: 'Supermercado Vea', direccion: 'Bartolomé Mitre 459', lat: -24.7878, lng: -65.4105 },
-        { nombre: 'Supermercado Damesco', direccion: 'Av. Paraguay 1250', lat: -24.7862, lng: -65.4050 },
-        { nombre: 'Norte Supermercado', direccion: 'Av. San Martín 2075', lat: -24.7830, lng: -65.4180 }
+        { nombre: 'Super Extra', direccion: 'Moldes 57', lat: -24.78935, lng: -65.42758 },
+        { nombre: 'Supermercado Vea', direccion: 'Florida 28', lat: -24.79005, lng: -65.41246 },
+        { nombre: 'Supermercado Vea', direccion: 'Bartolomé Mitre 459', lat: -24.78421, lng: -65.41068, verificado: true },
+        { nombre: 'Supermercado Damesco', direccion: 'Barrio Lamadrid, zona norte', lat: -24.75824, lng: -65.41174, verificado: true },
+        { nombre: 'Norte Supermercado', direccion: 'Av. San Martín 2075', lat: -24.79223, lng: -65.43166 }
       ] },
 
     // ==== FARMACIAS ====
@@ -411,35 +399,31 @@ const INTENTS = [
       respuesta_pt: 'Farmácias no centro: Farmacity na Alberdi 84, Farmacia del Valle na Entre Ríos 850 e Alvarado, Farmacia Monserrat na España 492 e Urquiza 430, Farmacia Sagrada Familia na San Juan 1012, Farmacia San Agustín na Av. San Martín 336.',
       categoria: { key: 'amenity', value: 'pharmacy' },
       lugares: [
-        { nombre: 'Farmacity', direccion: 'Alberdi 84 (peatonal)', lat: -24.7875, lng: -65.4105 },
-        { nombre: 'Farmacia del Valle', direccion: 'Entre Ríos 850', lat: -24.7865, lng: -65.4120 },
-        { nombre: 'Farmacia Monserrat', direccion: 'España 492', lat: -24.7888, lng: -65.4102 },
-        { nombre: 'Farmacia Sagrada Familia', direccion: 'San Juan 1012', lat: -24.7855, lng: -65.4130 },
-        { nombre: 'Farmacia San Agustín', direccion: 'Av. San Martín 336', lat: -24.7880, lng: -65.4088 }
+        { nombre: 'Farmacity', direccion: 'Alberdi 84 (peatonal)', lat: -24.79077, lng: -65.41115, verificado: true },
+        { nombre: 'Farmacia del Valle', direccion: 'Entre Ríos 850', lat: -24.78086, lng: -65.41361 },
+        { nombre: 'Farmacia Monserrat', direccion: 'España 492', lat: -24.78858, lng: -65.40937, verificado: true },
+        { nombre: 'Farmacia Sagrada Familia', direccion: 'San Juan 1012', lat: -24.79554, lng: -65.41734 },
+        { nombre: 'Farmacia San Agustín', direccion: 'Av. San Martín 336', lat: -24.79381, lng: -65.40775 }
       ] },
 
     // ==== HOSPITALES ====
     { keywords: ['hospital','clínica','emergencia','médico','doctor','health'],
-      respuesta_es: 'El Hospital San Bernardo está en Av. José Tobías 69 (y Mariano Boedo 91). El Hospital Materno Infantil está en Av. Sarmiento 1301. Para emergencias, llamá al 911 o al 107 (SAME).',
-      respuesta_en: 'Hospital San Bernardo is at Av. José Tobías 69 (and Mariano Boedo 91). Hospital Materno Infantil is at Av. Sarmiento 1301. For emergencies, call 911 or 107 (SAME).',
-      respuesta_pt: 'O Hospital San Bernardo fica na Av. José Tobías 69 (e Mariano Boedo 91). O Hospital Materno Infantil fica na Av. Sarmiento 1301. Para emergências, ligue 911 ou 107 (SAME).',
+      respuesta_es: 'El Hospital San Bernardo está en Av. José Tobías 69 (y Mariano Boedo 91). El Hospital Materno Infantil está en Av. Sarmiento 1301. Para emergencias, llamá al 911 o al 107 (SAMEC).',
+      respuesta_en: 'Hospital San Bernardo is at Av. José Tobías 69 (and Mariano Boedo 91). Hospital Materno Infantil is at Av. Sarmiento 1301. For emergencies, call 911 or 107 (SAMEC).',
+      respuesta_pt: 'O Hospital San Bernardo fica na Av. José Tobías 69 (e Mariano Boedo 91). O Hospital Materno Infantil fica na Av. Sarmiento 1301. Para emergências, ligue 911 ou 107 (SAMEC).',
       categoria: { key: 'amenity', value: 'hospital' },
       lugares: [
-        { nombre: 'Hospital San Bernardo', direccion: 'Av. José Tobías 69', lat: -24.7955, lng: -65.3990 },
-        { nombre: 'Hospital Materno Infantil', direccion: 'Av. Sarmiento 1301', lat: -24.7920, lng: -65.4020 }
+        { nombre: 'Hospital San Bernardo', direccion: 'Av. José Tobías 69', lat: -24.79210, lng: -65.39950, verificado: true },
+        { nombre: 'Hospital Materno Infantil', direccion: 'Av. Sarmiento 1301', lat: -24.77216, lng: -65.41562, verificado: true }
       ] },
 
     // ==== HELADERÍAS ====
     { keywords: ['heladería','helado','ice cream','gelato','sorvete'],
-      respuesta_es: 'Las mejores heladerías: Heladería Yusepin en Av. San Martín 118, Gianni Helados en Av. Hipólito Yrigoyen 195, Heladería del Bosque en Av. del Bicentenario 1780, y Helados Tangelo en La Florida 224.',
-      respuesta_en: 'Best ice cream shops: Heladería Yusepin at Av. San Martín 118, Gianni Helados at Av. Hipólito Yrigoyen 195, Heladería del Bosque at Av. del Bicentenario 1780, and Helados Tangelo at La Florida 224.',
-      respuesta_pt: 'Melhores sorveterias: Heladería Yusepin na Av. San Martín 118, Gianni Helados na Av. Hipólito Yrigoyen 195, Heladería del Bosque na Av. del Bicentenario 1780, e Helados Tangelo na La Florida 224.',
+      respuesta_es: 'Las mejores heladerías: Yusepin en calle Rudecindo Alvarado, y Heladería del Bosque en Av. del Bicentenario.',
       categoria: { key: 'amenity', value: 'ice_cream' },
       lugares: [
-        { nombre: 'Heladería Yusepin', direccion: 'Av. San Martín 118', lat: -24.7885, lng: -65.4100 },
-        { nombre: 'Gianni Helados', direccion: 'Av. Hipólito Yrigoyen 195', lat: -24.7895, lng: -65.4080 },
-        { nombre: 'Heladería del Bosque', direccion: 'Av. del Bicentenario 1780', lat: -24.7915, lng: -65.4020 },
-        { nombre: 'Helados Tangelo', direccion: 'La Florida 224', lat: -24.7870, lng: -65.4095 }
+        { nombre: 'Heladería Yusepin', direccion: 'Rudecindo Alvarado, centro', lat: -24.79150, lng: -65.40652, verificado: true },
+        { nombre: 'Heladería del Bosque', direccion: 'Av. del Bicentenario', lat: -24.78436, lng: -65.40267, verificado: true },
       ] },
 
     // ==== MUSEOS ====
@@ -449,10 +433,10 @@ const INTENTS = [
       respuesta_pt: 'O MAAM (Museu de Arqueologia de Alta Montanha) fica na Bartolomé Mitre 77. Museo Histórico del Norte na Caseros 549. Museo Güemes na España 730. Museo de Bellas Artes na Av. Belgrano 992.',
       categoria: { key: 'tourism', value: 'museum' },
       lugares: [
-        { nombre: 'MAAM', direccion: 'Bartolomé Mitre 77', lat: -24.7885, lng: -65.4095 },
-        { nombre: 'Museo Histórico del Norte', direccion: 'Caseros 549', lat: -24.7883, lng: -65.4100 },
-        { nombre: 'Museo Güemes', direccion: 'España 730', lat: -24.7874, lng: -65.4118 },
-        { nombre: 'Museo de Bellas Artes', direccion: 'Av. Belgrano 992', lat: -24.7920, lng: -65.4045 }
+        { nombre: 'MAAM', direccion: 'Bartolomé Mitre 77', lat: -24.78901, lng: -65.41104, verificado: true },
+        { nombre: 'Museo Histórico del Norte', direccion: 'Caseros 549', lat: -24.78990, lng: -65.41057, verificado: true },
+        { nombre: 'Museo Güemes', direccion: 'España 730', lat: -24.78834, lng: -65.41280, verificado: true },
+        { nombre: 'Museo de Bellas Artes', direccion: 'Av. Belgrano 992', lat: -24.78654, lng: -65.41594, verificado: true }
       ] },
 
     // ==== BAÑOS ====
@@ -462,18 +446,18 @@ const INTENTS = [
       respuesta_pt: 'Banheiros públicos na Galería Paseo del Cabildo (Caseros 521), na Plaza 9 de Julio, e na Terminal de Ônibus.',
       categoria: { key: 'amenity', value: 'toilets' },
       lugares: [
-        { nombre: 'Baños públicos Galería Paseo del Cabildo', direccion: 'Caseros 521', lat: -24.7884, lng: -65.4100 },
-        { nombre: 'Baños públicos Plaza 9 de Julio', direccion: 'Plaza 9 de Julio', lat: -24.7887, lng: -65.4103 },
+        { nombre: 'Baños públicos Galería Paseo del Cabildo', direccion: 'Caseros 521', lat: -24.78987, lng: -65.40999 },
+        { nombre: 'Baños públicos Plaza 9 de Julio', direccion: 'Plaza 9 de Julio', lat: -24.78921, lng: -65.41028 },
         { nombre: 'Baños Terminal de Ómnibus', direccion: 'Av. Hipólito Yrigoyen, junto al Parque San Martín', lat: -24.79551, lng: -65.39850 }
       ] },
 
     // ==== UNIVERSIDADES ====
     { keywords: ['universidad','university','facultad','estudiar'],
-      respuesta_es: 'La Universidad Nacional de Salta (UNSa) está en Av. Bolivia 5150. La Universidad Católica de Salta (UCASAL) en Pellegrini 790.',
+      respuesta_es: 'La Universidad Nacional de Salta (UNSa) está en Av. Bolivia 5150. La Universidad Católica de Salta (UCASAL) tiene su campus en Castañares, zona norte, y un anexo en Pellegrini 790.',
       categoria: { key: 'amenity', value: 'university' },
       lugares: [
-        { nombre: 'Universidad Nacional de Salta', direccion: 'Av. Bolivia 5150', lat: -24.7730, lng: -65.4170 },
-        { nombre: 'UCASAL', direccion: 'Pellegrini 790', lat: -24.7860, lng: -65.4060 }
+        { nombre: 'Universidad Nacional de Salta', direccion: 'Av. Bolivia 5150', lat: -24.72656, lng: -65.40753, verificado: true },
+        { nombre: 'UCASAL', direccion: 'Campus Castañares, zona norte', lat: -24.73924, lng: -65.39239, verificado: true }
       ] },
     // ==== COLECTIVO ====
     { keywords: ['colectivo','colectivos','bondi','autobus','autobús','bus urbano','que colectivo','qué colectivo','que linea','qué línea','que linea tomo','qué línea tomo','parada de colectivo','paradas de colectivo','donde paso el colectivo','8a','which bus','bus stop','public bus','city bus','bushaltestelle','arrêt de bus','ônibus','parada de ônibus','fermata autobus'],
@@ -1352,13 +1336,89 @@ function intentDeFicha(intent, f) {
     return { ...base, keywords: (intent && intent.keywords) || [f.nombre], categoria: (intent && intent.categoria) || { key: 'tourism', value: 'attraction' },
         lugares: [{ nombre: f.nombre, direccion: f.direccion, lat: f.lat, lng: f.lng, ficha: f }] };
 }
+// "Entendí tal lugar": se avisa cuando no estaba escrito exacto o se puede confundir con otro
+function htmlEntendido(c, f) {
+    if (!c || c.lugar !== f) return '';
+    const boton = l => `<button type="button" class="chip-lugar" data-ir-lugar="${escapeHtml(l.nombre)}">${escapeHtml(l.nombre)}</button>`;
+    const clave = normText(f.nombre).split(/[^a-z0-9]+/).filter(w => w.length >= 5);
+    // Un hospital con el mismo nombre va primero: puede ser una urgencia
+    const urgentes = c.modo === 'exacto' && !c.parecidos.length ? [] : INTENTS.filter(i => i.categoria && URGENT.has(i.categoria.value)).flatMap(i => i.lugares || [])
+        .filter(l => clave.some(w => normText(l.nombre).split(' ').includes(w)));
+    const ops = urgentes.map(l => `<button type="button" class="chip-lugar urgente" data-buscar="${escapeHtml(l.nombre)}">${escapeHtml(l.nombre)}</button>`)
+        .concat(c.parecidos.map(boton));
+    const dudoso = c.modo !== 'exacto';
+    if (!dudoso && !ops.length && !c.tambien.length) return '';
+    return `<div class="entendido">
+        ${dudoso ? `<p>Entendí: <strong>${escapeHtml(f.nombre)}</strong></p>` : ''}
+        ${c.tambien.length ? `<p class="ent-tit">También nombró:</p><div class="chips">${c.tambien.map(boton).join('')}</div>` : ''}
+        ${ops.length ? `<p class="ent-tit">¿Buscaba otro lugar?</p><div class="chips">${ops.join('')}</div>` : ''}</div>`;
+}
+// Abre un lugar elegido a mano (sugerencia o botón): ya no hay nada que adivinar
+async function elegirLugar(nombre) {
+    const f = LugaresSalta.lista.find(l => l.nombre === nombre);
+    if (!f) return;
+    cerrarSugerencias();
+    const seq = ++translateSeq;
+    hideRetry(); setCheck('');
+    btnTraducir.disabled = false;
+    textoEntrada.value = f.nombre;
+    resultadoDiv.classList.add('hidden');
+    const lang = idiomaSelect.value !== 'auto' ? idiomaSelect.value : lastVisitorLang;
+    await mostrarFicha(f, null, lang && lang !== 'es' ? lang : null, {}, seq);
+    intentResponse.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+document.addEventListener('click', e => {
+    const a = e.target.closest('[data-ir-lugar]');
+    if (a) { elegirLugar(a.dataset.irLugar); return; }
+    const b = e.target.closest('[data-buscar]');
+    if (b) { cerrarSugerencias(); textoEntrada.value = b.dataset.buscar; handleTranslate(); }
+});
+
+// Preguntó por un lugar que la app no tiene: se dice con claridad y se ofrece buscarlo en el mapa
+const PREGUNTA_LUGAR = /\b(donde (esta|queda|estan|hay|puedo encontrar)|como (llego|llegar|voy|ir|se llega)|quiero (ir|llegar|visitar|conocer)|llevame|en que calle|busco (el|la|los|las))\b/;
+function avisoSinLugar(texto) {
+    const t = normText(texto);
+    if (!PREGUNTA_LUGAR.test(t)) return false;
+    const nombre = texto.replace(/[¿?¡!.]/g, '').replace(/^.*?(est[aá]n?|queda|hay|encontrar|llego|llegar|voy|ir|visitar|conocer|busco)\s+(a\s+|al\s+|hasta\s+|en\s+)?/i, '').trim();
+    if (nombre.length < 3) return false;
+    const sug = LugaresSalta.sugerir(nombre, 3);
+    intentResponse.classList.remove('con-ficha');
+    intentResponse.innerHTML = `<div class="sin-lugar"><p class="resp-titulo">No tengo cargado «${escapeHtml(nombre)}»</p>
+        <p class="resp-nota">Para no darte un dato equivocado, buscalo en el mapa:</p>
+        <a class="btn-accion principal" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(nombre + ', Salta, Argentina')}" target="_blank" rel="noopener">${icono('ruta')}<span>Buscar en Google Maps</span></a>
+        ${sug.length ? `<p class="ent-tit">¿Puede ser alguno de estos?</p><div class="chips">${sug.map(l => `<button type="button" class="chip-lugar" data-ir-lugar="${escapeHtml(l.nombre)}">${escapeHtml(l.nombre)}</button>`).join('')}</div>` : ''}</div>`;
+    intentResponse.classList.remove('hidden');
+    return true;
+}
+
+// Sugerencias mientras se escribe
+const cajaSug = document.getElementById('sugerencias');
+const SERVICIOS_SUG = [['Hospital', 'hospital medico guardia emergencia doctor'], ['Policía', 'policia comisaria police'], ['Bomberos', 'bomberos incendio fire'],
+    ['Farmacia', 'farmacia remedio pharmacy'], ['Cajero automático', 'cajero atm plata efectivo'], ['Banco', 'banco bank'], ['Hotel', 'hotel hostel alojamiento'],
+    ['Restaurante', 'restaurante comida comer restaurant'], ['Baño', 'bano toilet bathroom'], ['Taxi', 'taxi remis'], ['Supermercado', 'supermercado supermarket'], ['Museo', 'museo museum museos']];
+function cerrarSugerencias() { if (cajaSug) { cajaSug.hidden = true; cajaSug.innerHTML = ''; } }
+function pintarSugerencias() {
+    const t = textoEntrada.value.trim();
+    if (t.length < 3) { cerrarSugerencias(); return; }
+    const ult = normText(t).split(/[^\p{L}\p{N}]+/u).filter(Boolean).pop() || '';
+    const serv = ult.length >= 3 ? SERVICIOS_SUG.filter(([, c]) => c.split(' ').some(x => x.startsWith(ult))).slice(0, 2) : [];
+    const lug = LugaresSalta.sugerir(t, 4);
+    if (!serv.length && !lug.length) { cerrarSugerencias(); return; }
+    cajaSug.innerHTML = serv.map(([n]) => `<li><button type="button" class="sug" data-buscar="${n}"><span class="sug-ico">${icono('ruta')}</span><span><b>${n}</b><small>Buscar los más cercanos</small></span></button></li>`).join('') +
+        lug.map(l => `<li><button type="button" class="sug" data-ir-lugar="${escapeHtml(l.nombre)}">${l.foto ? `<img src="${escapeHtml(l.foto)}" alt="" width="48" height="48">` : `<span class="sug-ico">${icono('ruta')}</span>`}<span><b>${escapeHtml(l.nombre)}</b><small>${escapeHtml(l.direccion)}</small></span></button></li>`).join('');
+    cajaSug.hidden = false;
+}
+textoEntrada.addEventListener('input', pintarSugerencias);
+textoEntrada.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarSugerencias(); });
+
 // Muestra el lugar en el momento; si la ubicación llega después, agrega la distancia
 async function mostrarFicha(f, intent, lang, opts, seq) {
     const it = intentDeFicha(intent, f);
+    const consulta = opts.textos ? LugaresSalta.consultar(...opts.textos) : null;
     const gps = getUserPosition();
     const pos = await Promise.race([gps, new Promise(r => setTimeout(r, 400, undefined))]);
     if (seq !== translateSeq) return;
-    await showIntentResponse(it, pos && pos.lat, pos && pos.lng, lang, { ...opts, ficha: f });
+    await showIntentResponse(it, pos && pos.lat, pos && pos.lng, lang, { ...opts, ficha: f, consulta });
     if (pos === undefined) gps.then(p => {
         const d = placesList.querySelector('.lugar-unico small');
         if (!p || seq !== translateSeq || !d) return;
@@ -1825,11 +1885,13 @@ async function showIntentResponse(intent, userLat, userLng, targetLang, opts = {
     if (ficha) {
         // Lugar conocido: foto, dirección, datos útiles e historia, todo junto
         intentResponse.innerHTML = `
+            ${htmlEntendido(opts.consulta, ficha)}
             ${fotoFicha(ficha)}
             <div class="intent-es">
                 <h2 class="ficha-nombre">${escapeHtml(ficha.nombre)}</h2>
                 <p class="ficha-dir">${escapeHtml(ficha.direccion)}</p>
                 ${htmlFicha(ficha, intent.respuesta_es, ficha.historia, 'es', 'Un poco de historia')}
+                ${ficha.fuente ? `<p class="ficha-fuente">Fuente de la historia: <a href="${escapeHtml(ficha.fuente[1])}" target="_blank" rel="noopener">${escapeHtml(ficha.fuente[0])}</a></p>` : ''}
             </div>
             ${hasTarget ? `<div class="intent-target" lang="${targetLang}" dir="auto"><p class="resp-idioma">Para el turista · ${escapeHtml(nombreIdioma)}</p><p class="cargando-txt">Traduciendo…</p></div>` : ''}`;
         if (hasTarget) {
@@ -1989,7 +2051,7 @@ async function showIntentResponse(intent, userLat, userLng, targetLang, opts = {
                 <strong>${nombre}</strong>
                 ${l.tipo && l.tipo !== l.nombre ? `<span class="lugar-tipo">${escapeHtml(l.tipo)}</span>` : ''}
                 ${l.emergencia ? '<span class="badge-guardia">Guardia</span>' : ''}
-                ${l.fuente === 'fijo' && !ficha ? '<span class="badge-fijo">Recomendado</span>' : ''}
+                ${l.fuente !== 'fijo' || fl ? '' : l.verificado ? '<span class="badge-fijo badge-ok">Ubicación verificada</span>' : '<span class="badge-fijo badge-duda">Confirmá antes de ir</span>'}
                 <small>${escapeHtml(l.direccion)}</small>
                 ${l.distancia != null ? `<small class="lugar-dist">${formatDistancia(l.distancia)}</small>` : ''}
                 ${window.HSExtras && (l.horario || !fl) ? HSExtras.hoursBlockHtml(l.horario) : ''}
@@ -2183,6 +2245,7 @@ async function handleTranslate() {
     const seq = ++translateSeq;
     hideRetry();
     setCheck('');
+    cerrarSugerencias();
     warmPosition();   // la ubicación se va buscando mientras se traduce
 
     const langCode = idiomaSelect.value;
@@ -2196,7 +2259,7 @@ async function handleTranslate() {
         const target = langCode !== 'auto' ? langCode : lastVisitorLang;
         if (!target) {
             const it = detectIntent(text), f = buscarFicha(it, text);
-            if (f) { await mostrarFicha(f, it, null, {}, seq); if (seq !== translateSeq) return; }
+            if (f) { await mostrarFicha(f, it, null, { textos: [text] }, seq); if (seq !== translateSeq) return; }
             updateStatus('Elegí arriba el idioma del turista (o traducí primero algo que él diga).', true);
             idiomaSelect.focus();
             return;
@@ -2216,7 +2279,7 @@ async function handleTranslate() {
             const intentYo = detectIntent(text);
             const fichaYo = buscarFicha(intentYo, text);
             if (fichaYo) {
-                await mostrarFicha(fichaYo, intentYo, target, { keepResult: true }, seq);
+                await mostrarFicha(fichaYo, intentYo, target, { keepResult: true, textos: [text] }, seq);
             } else if (intentYo) {
                 updateStatus('Buscando el lugar cerca tuyo...');
                 const pos = await getUserPosition();
@@ -2247,7 +2310,7 @@ async function handleTranslate() {
             if (r.detected === 'es' && palabras >= 3) {
                 if (seq !== translateSeq) return;
                 const it = detectIntent(text), f = buscarFicha(it, text);
-                if (f) { await mostrarFicha(f, it, langCode, {}, seq); return; }
+                if (f) { await mostrarFicha(f, it, langCode, { textos: [text] }, seq); return; }
                 updateStatus('Esto ya está en español. ¿Se lo querés decir al turista?', true);
                 showRetry('🙋 Sí, traducírselo a él', () => {
                     setDirection('fromEs');
@@ -2288,7 +2351,7 @@ async function handleTranslate() {
         // La traducción queda a la vista y debajo aparece el lugar
         const origen = visitorLang ? langName(visitorLang).toUpperCase() : 'DETECTADO';
         showResult(textoEs, 'es', `${origen} → ESPAÑOL`);
-        await mostrarFicha(ficha, intent, targetForReply, { keepResult: true }, seq);
+        await mostrarFicha(ficha, intent, targetForReply, { keepResult: true, textos: [textoEs, text] }, seq);
         if (aviso) updateStatus(aviso, true);
     } else if (intent) {
         updateStatus(aviso || 'Obteniendo tu ubicación...', !!aviso);
@@ -2302,6 +2365,7 @@ async function handleTranslate() {
         updateStatus(aviso || (langCode === 'auto' && detected
             ? `Idioma detectado: ${langName(detected)}.`
             : (r.provider === 'android' ? 'Traducido sin internet.' : 'Traducción completada.')), !!aviso);
+        avisoSinLugar(textoEs);
     }
 }
 
@@ -2506,6 +2570,7 @@ try { localStorage.removeItem('hablaSaltaHistorial'); } catch (e) {}
 
 // ===== Botón limpiar texto =====
 document.getElementById('btn-limpiar').addEventListener('click', () => {
+    cerrarSugerencias();
     textoEntrada.value = '';
     textoEntrada.focus();
 });

@@ -1096,3 +1096,30 @@ header { padding-left: calc(146px + env(safe-area-inset-left, 0px)); padding-rig
 .visor-puntos i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .4); }
 .visor-puntos i.on { background: #fff; }
 .visor-credito { color: rgba(255, 255, 255, .75); font-size: .78rem; pointer-events: auto; }
+
+/* --- Búsqueda: sugerencias y "entendí…" --- */
+.sugerencias { list-style: none; margin: 8px 0 0; padding: 4px; border: 1px solid var(--borde); border-radius: 14px; background: var(--input-bg); box-shadow: var(--sombra); }
+.sugerencias[hidden] { display: none; }
+.sug { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 8px; border: 0; border-radius: 10px; background: none; color: var(--azul-oscuro); font: inherit; text-align: left; cursor: pointer; }
+.sug:hover, .sug:focus-visible { background: var(--celeste); outline: none; }
+.sug img, .sug-ico { width: 48px; height: 48px; flex: none; border-radius: 9px; object-fit: cover; }
+.sug-ico { display: grid; place-items: center; background: var(--celeste); color: var(--rojo); }
+.sug span:last-child { min-width: 0; }
+.sug b { display: block; font-size: 1.02rem; line-height: 1.25; }
+.sug small { display: block; font-size: .88rem; color: var(--gris-texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.entendido { padding: 14px 16px; border-bottom: 1px solid var(--borde); font-size: 1rem; color: var(--gris-texto); }
+.entendido p { margin: 0; } .entendido strong { color: var(--azul-oscuro); }
+.ent-tit { margin: 0; font-size: .95rem; font-weight: 700; color: var(--gris-texto); }
+.entendido p + .ent-tit, .chips + .ent-tit, .sin-lugar .ent-tit { margin-top: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.chip-lugar { min-height: 44px; padding: 8px 14px; border: 1px solid var(--borde); border-radius: 999px; background: var(--input-bg); color: var(--azul-oscuro); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; text-align: left; }
+.chip-lugar:hover { border-color: var(--azul-oscuro); }
+.chip-lugar.urgente { background: #B3132B; border-color: #B3132B; color: #fff; }
+.ficha-fuente { margin: 10px 0 0; font-size: .85rem; color: var(--gris-texto); }
+.ficha-fuente a { color: var(--azul-claro); }
+.sin-lugar .btn-accion { margin-top: 10px; }
+
+.badge-ok { background: #DDF3E4; color: #14532D; border-color: transparent; }
+.badge-duda { background: #FCEBCB; color: #6B4500; border-color: transparent; }
+[data-theme="dark"] .badge-ok { background: #14432A; color: #BDEFD0; }
+[data-theme="dark"] .badge-duda { background: #463310; color: #F7D693; }
