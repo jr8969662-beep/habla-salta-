@@ -2647,7 +2647,7 @@ textoEntrada.addEventListener('input', e => {
 (function avisoActualizacion() {
     const actual = parseInt(window.APP_VERSION, 10);
     if (!actual) return;
-    let mostrado = 0, ultimaRevision = 0;
+    let mostrado = 0, ultimaRevision = 0, ultimaNueva = 0;
     const descartada = () => { try { return parseInt(localStorage.getItem('hsVersionDescartada'), 10) || 0; } catch (e) { return 0; } };
 
     function mostrar(nueva) {
@@ -2675,7 +2675,52 @@ textoEntrada.addEventListener('input', e => {
         requestAnimationFrame(() => el.classList.add('visible'));
     }
 
+    // ----- Dentro de la app Android: si la app instalada es vieja y hay Wi-Fi, actualizar es obligatorio -----
+    const APK = ANDROID && typeof ANDROID.appVersion === 'function'
+        ? (() => { try { const v = String(ANDROID.appVersion()); const m = v.match(/\((\d+)\)/) || v.match(/^(\d+)/); return m ? parseInt(m[1], 10) : 0; } catch (e) { return 0; } })()
+        : 0;
+    const APK_URL = 'https://github.com/jr8969662-beep/habla-salta-/releases/download/apk/HablaSalta.apk';
+    function conWifi() {
+        try { if (typeof ANDROID.isWifi === 'function') return !!ANDROID.isWifi(); } catch (e) {}
+        const t = navigator.connection && navigator.connection.type;
+        return t === 'wifi' || t === 'ethernet';
+    }
+    function bloquear(nueva) {
+        let el = document.getElementById('actualizar-obligatorio');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'actualizar-obligatorio';
+            el.className = 'act-obligatoria';
+            el.setAttribute('role', 'alertdialog');
+            el.setAttribute('aria-modal', 'true');
+            el.setAttribute('aria-labelledby', 'act-titulo');
+            document.body.appendChild(el);
+        }
+        el.innerHTML = `<div class="act-caja">
+            <div class="act-icono" aria-hidden="true">⬆️</div>
+            <h2 id="act-titulo">Actualizá la app para seguir</h2>
+            <p>Tenés la versión <b>${APK}</b> y ya salió la <b>${nueva}</b>. Como estás con Wi‑Fi, actualizala ahora: así, cuando estés sin internet, la app tiene los datos y las direcciones nuevas.</p>
+            <a class="act-boton" href="${APK_URL}">Descargar actualización</a>
+            <ol class="act-pasos">
+                <li>Esperá que termine la descarga (unos 70 MB).</li>
+                <li>Abrí el archivo <b>HablaSalta.apk</b> y tocá <b>Actualizar</b>.</li>
+                <li>No se borra nada de lo que ya descargaste.</li>
+            </ol>
+            <p class="act-emergencia">¿Es una emergencia? <a href="tel:107">107</a> · <a href="tel:911">911</a> · <a href="tel:100">100</a></p>
+        </div>`;
+        el.querySelector('.act-boton').addEventListener('click', e => { e.currentTarget.textContent = 'Descargando… cuando termine, abrí el archivo'; });
+        document.documentElement.classList.add('act-bloqueada');
+        try { document.activeElement && document.activeElement.blur(); } catch (e) {}
+    }
+    function desbloquear() {
+        const el = document.getElementById('actualizar-obligatorio');
+        if (el) el.remove();
+        document.documentElement.classList.remove('act-bloqueada');
+    }
+
     async function revisar() {
+        if (APK && !conWifi()) { desbloquear(); return; }   // sin Wi-Fi: se sigue usando la versión instalada
+        if (APK && ultimaNueva > APK) bloquear(ultimaNueva);  // volvió el Wi-Fi: el aviso vuelve enseguida
         if (!navigator.onLine || location.protocol === 'file:') return;
         if (Date.now() - ultimaRevision < 60000) return;
         ultimaRevision = Date.now();
@@ -2684,6 +2729,8 @@ textoEntrada.addEventListener('input', e => {
             if (!res.ok) return;
             const m = (await res.text()).match(/APP_VERSION\s*=\s*["'](\d+)["']/);
             const nueva = m ? parseInt(m[1], 10) : 0;
+            ultimaNueva = Math.max(ultimaNueva, nueva);
+            if (APK && nueva > APK) { if (conWifi()) bloquear(nueva); return; }
             // No interrumpir una descarga sin internet en curso
             if (nueva > actual && !(typeof downloading !== 'undefined' && downloading)) mostrar(nueva);
         } catch (e) { /* sin conexión: se revisa más tarde */ }
@@ -2693,6 +2740,9 @@ textoEntrada.addEventListener('input', e => {
     setInterval(revisar, 5 * 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revisar(); });
     window.addEventListener('online', revisar);
+    if (APK && navigator.connection && navigator.connection.addEventListener) {
+        navigator.connection.addEventListener('change', () => { ultimaRevision = 0; revisar(); });
+    }
 })();
 
 // ===== Clima arriba a la izquierda (Open-Meteo, sin clave). Usa la ubicación del teléfono o Salta capital =====

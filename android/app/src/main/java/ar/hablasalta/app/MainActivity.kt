@@ -169,6 +169,16 @@ class MainActivity : Activity() {
             "${info.versionName} ($code)"
         } catch (e: Exception) { "?" }
 
+        // true si el teléfono está conectado por Wi-Fi (o cable): ahí se pide actualizar la app
+        @JavascriptInterface
+        fun isWifi(): Boolean = try {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+            caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                 caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
+        } catch (e: Exception) { false }
+
         @JavascriptInterface
         fun stopSpeaking() = runOnUiThread { tts?.stop() }
 
