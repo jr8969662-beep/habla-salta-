@@ -1151,3 +1151,17 @@ html.act-bloqueada, html.act-bloqueada body { overflow: hidden; }
 [data-theme="dark"] .act-caja h2 { color: #FF8A98; }
 [data-theme="dark"] .act-emergencia { border-top-color: #3A3D44; }
 [data-theme="dark"] .act-emergencia a { color: #FF8A98; }
+
+.act-barra { height: 10px; border-radius: 999px; background: #EFE7E2; overflow: hidden; margin: 4px 0 12px; }
+.act-barra span { display: block; height: 100%; background: #B3132B; border-radius: 999px; transition: width .3s ease; }
+.act-estado { font-weight: 700; min-height: 1.4em; }
+.act-caja button.act-boton { width: 100%; border: none; cursor: pointer; margin-bottom: 14px; }
+[data-theme="dark"] .act-barra { background: #3A3D44; }
+.permiso-auto {
+    display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 12px 12px 12px 14px;
+    background: #FFF4D8; color: #4A3500; border: 1px solid #F1D48A; border-radius: 14px; font-size: .92rem;
+}
+.permiso-auto div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.permiso-auto button { background: #B3132B; color: #fff; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 800; cursor: pointer; }
+[data-theme="dark"] .permiso-auto { background: #3B2F12; color: #F7E2AE; border-color: #5C4A1E; }
+.act-caja .act-boton[hidden] { display: none; }

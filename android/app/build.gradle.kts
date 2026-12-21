@@ -54,6 +54,8 @@ android {
 
 dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
+    // Revisar actualizaciones en segundo plano (solo con Wi-Fi)
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
     // Traducción y detección de idioma sin internet (se descarga un paquete por idioma)
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("com.google.mlkit:language-id:17.0.6")

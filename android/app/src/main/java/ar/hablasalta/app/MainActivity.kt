@@ -43,6 +43,8 @@ class MainActivity : Activity() {
         private const val START_URL = "https://$HOST/assets/www/index.html"
         private const val REQ_MIC = 1
         private const val REQ_LOCATION = 2
+        private const val REQ_NOTIF = 3
+        @Volatile var enPantalla = false
     }
 
     private lateinit var webView: WebView
@@ -142,6 +144,9 @@ class MainActivity : Activity() {
             pendingSpeak = null
         }
 
+        // Revisar actualizaciones en segundo plano cuando haya Wi-Fi
+        try { AppUpdater.programar(this) } catch (e: Exception) {}
+
         if (savedInstanceState != null) webView.restoreState(savedInstanceState)
         else webView.loadUrl(START_URL)
     }
@@ -178,6 +183,51 @@ class MainActivity : Activity() {
                 (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
                  caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
         } catch (e: Exception) { false }
+
+        // ----- Actualización automática -----
+        @JavascriptInterface
+        fun updateStatus(): String = JSONObject()
+            .put("auto", true)
+            .put("puedeInstalar", AppUpdater.puedeInstalar(this@MainActivity))
+            .put("notificaciones", AppUpdater.puedeNotificar(this@MainActivity))
+            .put("silenciosa", Build.VERSION.SDK_INT >= 31)
+            .put("instalada", AppUpdater.versionInstalada(this@MainActivity))
+            .toString()
+
+        @JavascriptInterface
+        fun openInstallPermission() = runOnUiThread {
+            if (Build.VERSION.SDK_INT >= 26) {
+                try {
+                    startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:$packageName")))
+                } catch (e: Exception) {
+                    Toast.makeText(this@MainActivity, "Buscá en Ajustes: Instalar apps desconocidas > Hablá Salta",
+                        Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun requestNotifications() = runOnUiThread {
+            if (Build.VERSION.SDK_INT >= 33 && !AppUpdater.puedeNotificar(this@MainActivity)) {
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
+            }
+        }
+
+        // Actualizar ya (desde el cartel). Avisa el avance con window.__androidUpdate.progreso(n)
+        @JavascriptInterface
+        fun updateNow(id: String) {
+            Thread {
+                val r = AppUpdater(this@MainActivity).revisarEInstalar { p ->
+                    webView.post { webView.evaluateJavascript(
+                        "window.__androidUpdate && window.__androidUpdate.progreso($p)", null) }
+                }
+                when (r) {
+                    AppUpdater.Resultado.ERROR -> nativeResult(id, false, AppUpdater.ultimoError)
+                    else -> nativeResult(id, true, r.name)
+                }
+            }.start()
+        }
 
         @JavascriptInterface
         fun stopSpeaking() = runOnUiThread { tts?.stop() }
@@ -349,8 +399,17 @@ class MainActivity : Activity() {
         webView.saveState(outState)
     }
 
+    override fun onResume() {
+        super.onResume()
+        enPantalla = true
+        // Al volver de Ajustes (permiso de instalar), avisar a la página
+        if (::webView.isInitialized) webView.evaluateJavascript(
+            "window.__androidUpdate && window.__androidUpdate.volvio && window.__androidUpdate.volvio()", null)
+    }
+
     override fun onPause() {
         super.onPause()
+        enPantalla = false
         tts?.stop()
     }
 
