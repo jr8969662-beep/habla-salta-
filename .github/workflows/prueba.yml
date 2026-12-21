@@ -1,0 +1,21 @@
+name: Compilar prueba
+
+on:
+  push:
+    branches: ['prueba-**']
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Compilar APK (solo prueba, no se publica)
+        working-directory: android
+        run: gradle assembleDebug --no-daemon --stacktrace -PappVersionCode=999 -PappVersionName=999

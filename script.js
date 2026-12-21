@@ -2685,6 +2685,58 @@ textoEntrada.addEventListener('input', e => {
         const t = navigator.connection && navigator.connection.type;
         return t === 'wifi' || t === 'ethernet';
     }
+    // APK desde la v73: se baja e instala sola (en segundo plano con Wi-Fi, o desde este cartel)
+    const AUTO = !!(APK && typeof ANDROID.updateNow === 'function' && typeof ANDROID.updateStatus === 'function');
+    const estadoAuto = () => { try { return JSON.parse(ANDROID.updateStatus()); } catch (e) { return {}; } };
+    let actualizando = false;
+    // Al volver de Ajustes, Android llama a window.__androidUpdate.volvio()
+    const alVolver = {};
+    window.__androidUpdate = Object.assign(window.__androidUpdate || {}, {
+        volvio() { Object.values(alVolver).forEach(f => { try { f(); } catch (e) {} }); }
+    });
+
+    function bloquearAuto(el, nueva) {
+        el.innerHTML = `<div class="act-caja">
+            <div class="act-icono" aria-hidden="true">⬆️</div>
+            <h2 id="act-titulo">Actualizando la app</h2>
+            <p>Tenés la versión <b>${APK}</b> y ya salió la <b>${nueva}</b>. Se baja e instala sola con el Wi‑Fi.</p>
+            <div class="act-barra" aria-hidden="true"><span style="width:0%"></span></div>
+            <p class="act-estado" role="status">Preparando…</p>
+            <button type="button" class="act-boton" hidden></button>
+            <p class="act-emergencia">¿Es una emergencia? <a href="tel:107">107</a> · <a href="tel:911">911</a> · <a href="tel:100">100</a></p>
+        </div>`;
+        const estado = el.querySelector('.act-estado'), barra = el.querySelector('.act-barra span'), boton = el.querySelector('.act-boton');
+        const mostrarBoton = (texto, fn) => { boton.textContent = texto; boton.hidden = false; boton.onclick = fn; };
+        window.__androidUpdate = Object.assign(window.__androidUpdate || {}, {
+            progreso(p) { barra.style.width = p + '%'; estado.textContent = p < 100 ? `Descargando… ${p} %` : 'Instalando…'; }
+        });
+        async function empezar() {
+            if (actualizando) return;
+            const st = estadoAuto();
+            if (st.puedeInstalar === false) {
+                estado.textContent = 'Falta un permiso, solo esta vez: activá «Permitir de esta fuente» para Hablá Salta y volvé a la app.';
+                mostrarBoton('Dar permiso', () => ANDROID.openInstallPermission());
+                return;
+            }
+            boton.hidden = true; actualizando = true;
+            estado.textContent = 'Descargando…';
+            try {
+                const r = await nativeCall('updateNow', [], 20 * 60 * 1000);
+                if (r === 'AL_DIA') { desbloquear(); return; }
+                if (r === 'SIN_PERMISO') { actualizando = false; return empezar(); }
+                barra.style.width = '100%';
+                estado.textContent = st.silenciosa
+                    ? 'Instalando… La app se va a cerrar sola. Después abrila de nuevo.'
+                    : 'Tocá «Actualizar» en el aviso del teléfono.';
+            } catch (e) {
+                estado.textContent = 'No se pudo actualizar (' + (e.message || 'error') + '). Probá de nuevo.';
+                mostrarBoton('Reintentar', () => { actualizando = false; empezar(); });
+            } finally { actualizando = false; }
+        }
+        alVolver.cartel = () => { if (document.getElementById('actualizar-obligatorio')) empezar(); };
+        empezar();
+    }
+
     function bloquear(nueva) {
         let el = document.getElementById('actualizar-obligatorio');
         if (!el) {
@@ -2695,7 +2747,12 @@ textoEntrada.addEventListener('input', e => {
             el.setAttribute('aria-modal', 'true');
             el.setAttribute('aria-labelledby', 'act-titulo');
             document.body.appendChild(el);
+        } else if (el.dataset.version === String(nueva)) {
+            return;   // ya está en pantalla: no cortar la descarga
         }
+        el.dataset.version = String(nueva);
+        document.documentElement.classList.add('act-bloqueada');
+        if (AUTO) return bloquearAuto(el, nueva);
         el.innerHTML = `<div class="act-caja">
             <div class="act-icono" aria-hidden="true">⬆️</div>
             <h2 id="act-titulo">Actualizá la app para seguir</h2>
@@ -2713,6 +2770,7 @@ textoEntrada.addEventListener('input', e => {
         try { document.activeElement && document.activeElement.blur(); } catch (e) {}
     }
     function desbloquear() {
+        if (actualizando) return;   // con la descarga en marcha no se saca el cartel
         const el = document.getElementById('actualizar-obligatorio');
         if (el) el.remove();
         document.documentElement.classList.remove('act-bloqueada');
@@ -2740,6 +2798,31 @@ textoEntrada.addEventListener('input', e => {
     setInterval(revisar, 5 * 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revisar(); });
     window.addEventListener('online', revisar);
+    // Pedir una sola vez el permiso para que la app se actualice sola
+    if (AUTO) (function pedirPermisoAuto() {
+        const ver = () => {
+            const st = estadoAuto();
+            const falta = st.puedeInstalar === false || (st.notificaciones === false && !st.silenciosa);
+            let el = document.getElementById('permiso-auto');
+            if (!falta) { if (el) el.remove(); return; }
+            if (el) return;
+            el = document.createElement('div');
+            el.id = 'permiso-auto';
+            el.className = 'permiso-auto';
+            el.innerHTML = `<div><b>Actualización automática</b><span>Permitilo una vez y la app se actualiza sola cuando haya Wi‑Fi.</span></div>
+                <button type="button">Permitir</button>`;
+            el.querySelector('button').addEventListener('click', () => {
+                const s = estadoAuto();
+                if (s.notificaciones === false) ANDROID.requestNotifications();
+                if (s.puedeInstalar === false) ANDROID.openInstallPermission();
+            });
+            const main = document.querySelector('main') || document.body;
+            main.insertBefore(el, main.firstChild);
+        };
+        alVolver.permiso = ver;
+        setTimeout(ver, 1500);
+    })();
+
     if (APK && navigator.connection && navigator.connection.addEventListener) {
         navigator.connection.addEventListener('change', () => { ultimaRevision = 0; revisar(); });
     }
